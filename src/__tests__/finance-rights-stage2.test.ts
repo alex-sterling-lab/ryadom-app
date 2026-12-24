@@ -1,0 +1,82 @@
+import { createMock, storageKey } from '../api/mock';
+import { story } from '../fixtures/story';
+import { familyIds } from '../fixtures/parents';
+import { caregiverId } from '../fixtures/support';
+import { ids, code, setup } from '../test-support';
+const seeded = () => { const { storage } = setup(); return { storage, api: createMock(storage, story) }; };
+test('тариф, скидки и семейный расчёт сохраняются, есть очередь и reset', async () => {
+  const { api, storage } = seeded(); await api.demoSignIn('child');
+  const initial = await api.getFinance(ids.patient);
+  expect(initial).toMatchObject({ subscription: 'care', base_rub: 50000, family_rate_rub: 35000, family_count: 0 });
+  expect(initial.discounts.reduce((sum, d) => sum + d.rub, 0)).toBe(8400);
+  expect(initial.base_rub + initial.family_rate_rub).toBe(85000);
+  expect(await api.requestFamilyQuote(ids.patient, 2)).toBe(2);
+  await api.requestFamilyQuote(ids.patient, 2);
+  await api.setSubscription(ids.patient, 'urgent');
+  const next = createMock(storage, story); await next.demoSignIn('child');
+  expect(await next.getFinance(ids.patient)).toMatchObject({ subscription: 'urgent', family_count: 2, expenses: initial.expenses });
+  await next.demoSignIn('curator');
+  const requests = (await next.getQueue('all')).filter(t => t.service_request === 'family_quote');
+  expect(requests).toHaveLength(1); expect(requests[0].why).toContain('+70000');
+  await next.saveTask({ ...requests[0], state: 'done', family_result: 'Расчёт обсудили' });
+  await next.demoSignIn('child'); expect(await next.setSubscription(ids.patient, 'care')).toBe('care');
+  await next.resetDemo(); await next.demoSignIn('child');
+  expect(await next.getFinance(ids.patient)).toMatchObject({ subscription: 'care', family_count: 0 });
+});
+test('финансовые изменения защищены по ролям, согласию и параметрам', async () => {
+  const { api } = seeded();
+  for (const [role, profile] of [['parent', ids.parent], ['curator', ids.curator], ['child', familyIds.son], ['child', caregiverId]] as const) {
+    await api.demoSignIn(role, profile);
+    await expect(api.setSubscription(ids.patient, 'urgent')).rejects.toEqual(code('forbidden'));
+    await expect(api.requestFamilyQuote(ids.patient, 1)).rejects.toEqual(code('forbidden'));
+  }
+  await api.demoSignIn('child');
+  for (const n of [0, -1, 4, NaN, 1.5]) await expect(api.requestFamilyQuote(ids.patient, n)).rejects.toEqual(code('invalid'));
+  await expect(api.setSubscription(ids.patient, 'invalid' as 'care')).rejects.toEqual(code('invalid'));
+  await api.demoSignIn('child', familyIds.son);
+  await expect(api.setSubscription(familyIds.father, 'urgent')).rejects.toEqual(code('access_closed'));
+  await api.demoSignIn('parent'); await api.setAccess(ids.patient, ids.child, false);
+  await api.demoSignIn('child'); expect(await api.setSubscription(ids.patient, 'urgent')).toBe('urgent');
+});
+test('журнал отражает фактические открытия медкарты и не содержит заметок', async () => {
+  const { api } = seeded(); await api.demoSignIn('child');
+  const before = await api.getRights(ids.patient); expect(before.views).toEqual([]);
+  expect(before.documents).toHaveLength(2);
+  expect(before.documents.every(d => d.signed_at && d.confirmation === 'Подтверждено по SMS')).toBe(true);
+  await api.getMedical(ids.patient); await api.demoSignIn('parent'); await api.getMedical(ids.patient);
+  await api.demoSignIn('curator'); await api.getCard(ids.patient); await api.addNote(ids.patient, 'СЕКРЕТ заметка');
+  await api.demoSignIn('child'); const rights = await api.getRights(ids.patient);
+  expect(rights.views.map(v => v.name)).toEqual(['Марина Ветрова', 'Нина Павловна', 'Катя Лаврова']);
+  expect(rights.views.every(v => Object.keys(v).sort().join() === 'at,name')).toBe(true);
+  expect(JSON.stringify(rights)).not.toContain('СЕКРЕТ');
+});
+test('запрос копий в один тап, без дубликатов, с общим состоянием и проверкой доступа', async () => {
+  const { api, storage } = seeded(); await api.demoSignIn('child');
+  const request = await api.requestCopies(ids.patient); expect(request).toMatchObject({ state: 'new' });
+  expect(await api.requestCopies(ids.patient)).toEqual(request);
+  await api.demoSignIn('curator'); const task = (await api.getQueue('all')).find(t => t.id === request!.id)!;
+  expect(task.service_request).toBe('copies');
+  await api.saveTask({ ...task, state: 'done', family_result: 'Копии готовы к выдаче после проверки доступа' });
+  const next = createMock(storage, story); await next.demoSignIn('child');
+  expect((await next.getRights(ids.patient)).copies?.state).toBe('done');
+  await next.demoSignIn('parent'); await next.setAccess(ids.patient, ids.child, false);
+  await next.demoSignIn('child');
+  await expect(next.requestCopies(ids.patient)).rejects.toEqual(code('access_closed'));
+  await expect(next.getRights(ids.patient)).rejects.toEqual(code('access_closed'));
+  await next.demoSignIn('parent'); expect(await next.requestCopies(ids.patient)).toMatchObject({ state: 'new' });
+  await next.demoSignIn('child', caregiverId);
+  await expect(next.getRights(ids.patient)).rejects.toEqual(code('forbidden'));
+  await next.resetDemo(); await next.demoSignIn('child'); expect((await next.getRights(ids.patient)).copies).toBeNull();
+});
+test('старое состояние v7 дополняется без потери согласий и ответов', async () => {
+  const { storage } = setup(); const data = story();
+  delete data.finance; delete data.rights;
+  data.tasks.forEach(t => { delete t.patient_approved; });
+  await storage.setItem(storageKey, JSON.stringify(data));
+  const api = createMock(storage, story); await api.demoSignIn('child');
+  expect((await api.getHome(ids.patient)).access_closed).toBe(false);
+  expect((await api.getRights(ids.patient)).documents).toHaveLength(2);
+  expect((await api.getFinance(ids.patient)).discounts).toHaveLength(3);
+  expect((await api.getFinance(ids.patient)).payments).toEqual([]);
+  await api.resetDemo(); await api.demoSignIn('child'); expect((await api.getFinance(ids.patient)).payments).toHaveLength(1);
+});

@@ -12,7 +12,7 @@ export function medicalActions(data: Data, user: Profile): MedicalApi {
     data.medical ||= {}; return data.medical[id] ||= medicalSeed(p.doctor_name);
   };
   return {
-    async getMedical(id) { return access(id); },
+    async getMedical(id) { const record = access(id); audit(data, user, id, 'get_medical', id); return record; },
     async addReading(id, metric: Metric, value, second) {
       const record = access(id); if (user.role !== 'parent') fail('forbidden');
       if (!['pressure', 'sugar', 'weight'].includes(metric) || !Number.isFinite(value) || value <= 0 ||

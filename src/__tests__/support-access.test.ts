@@ -33,7 +33,7 @@ test('доступ сиделки ограничен уходом, отзыв д
   const sitter = createMock(storage, story); await sitter.demoSignIn('child', caregiverId);
   expect((await sitter.me()).parents).toHaveLength(1);
   expect((await sitter.me()).parents[0]).not.toHaveProperty('subscription_rub');
-  expect(Object.keys(await sitter.getCaregiverView(ids.patient)).sort()).toEqual(['curator_name', 'curator_phone', 'patient_name', 'safety']);
+  expect(Object.keys(await sitter.getCaregiverView(ids.patient)).sort()).toEqual(['curator_name', 'curator_phone', 'day', 'patient_name', 'safety']);
   await sitter.setSafetyItem(ids.patient, 'phone', true);
   expect((await api.getSupport(ids.patient)).safety.find(i => i.id === 'phone')?.done).toBe(true);
   for (const read of [() => sitter.getSupport(ids.patient), () => sitter.getMedical(ids.patient), () => sitter.getHome(ids.patient), () => sitter.getTasks(ids.patient, 'plan'), () => sitter.getAccess(ids.patient), () => sitter.getCareSummary(ids.patient), () => sitter.getCard(ids.patient)]) {

@@ -9,6 +9,6 @@ export const homeOf = { child: '/home', parent: '/parent', curator: '/queue' } a
 
 export async function signIn(next: Role, profileId?: string) { await demoSignIn(next, profileId); selectPatient(null); current = next; }
 /** Экран открыт прямой ссылкой, минуя вход: берём роль, которой он принадлежит. Выбранную роль не трогаем. */
-export async function ensure(fallback: Role) { if (!current) await signIn(fallback); return current!; }
+export async function ensure(fallback: Role, profileId?: string) { if (!current) await signIn(fallback, profileId); return current!; }
 /** «Начать сначала»: демо-данные и роль возвращаются к исходным. */
 export async function startOver() { await resetDemo(); selectPatient(null); current = null; }

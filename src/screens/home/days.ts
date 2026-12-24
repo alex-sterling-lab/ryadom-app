@@ -9,6 +9,7 @@ export interface Day {
   key: string; day: string; label: string; name: string; when: 'past' | 'today' | 'next';
   mark: string | null; text: string; /** Подпись: жирное начало и продолжение. */ sign: [string, string];
   /** Дополнительные записи этого же дня под письмом. */ more: { title: string; text: string }[];
+  visit?: Task;
 }
 
 /** Тон, вывод и подпись статуса. Старше 14 дней — «Обновлено N дней назад», но срочное не стареет. */
@@ -40,9 +41,9 @@ export function buildDays(home: Home, tz: string, now = Date.now()): Day[] {
   function upcoming(task: Task | null, into: Day): Day[] {
     if (!task?.due_at) return [];
     const diff = dayDiff(task.due_at, tz, now), when = capital(moment(task.due_at, tz, now));
-    if (task.due_at < today) into.more.push({ title: task.title, text: t.overdue });
-    else if (diff === 0) into.more.push({ title: when, text: task.title });
-    else return [{ ...cell(task.due_at), ...(diff === 1 && { label: 'завтра' }), when: 'next', mark: `${when}.`, text: task.title, sign: ['', capital(fullDay(task.due_at, tz))], more: [] }];
+    if (task.due_at < today) { into.more.push({ title: task.title, text: t.overdue }); into.visit = task; }
+    else if (diff === 0) { into.more.push({ title: when, text: task.title }); into.visit = task; }
+    else return [{ ...cell(task.due_at), ...(diff === 1 && { label: 'завтра' }), when: 'next', mark: `${when}.`, text: task.title, sign: ['', capital(fullDay(task.due_at, tz))], more: [], visit: task }];
     return [];
   }
 }

@@ -1,4 +1,4 @@
-import { Service } from './service/Service';
+import { CareFocus } from './home/CareFocus';
 import { Medical } from './medical/Medical';
 import { usePatientSelection } from '../family-selection';
 import { useRouter } from 'expo-router';
@@ -26,7 +26,6 @@ export function PlanScreen() {
   const selected = usePatientSelection(); return <PlanBody key={selected} />;
 }
 function PlanBody() {
-  const [service, setService] = useState(false);
   const [medical, setMedical] = useState(false);
   const router = useRouter();
   const { data, phase, offline, reload } = useLoad(useCallback(async () => {
@@ -45,21 +44,21 @@ function PlanBody() {
     <TopBar title="План заботы" /><View style={{ paddingHorizontal: 20 }}><Text size={13} color={colors.muted}>План здоровья · {data?.patient?.relation_label}</Text></View>
     {data && <ParentPicker parents={data.me.parents} />}
     {data && (!data.patient ? <Block><Text>{f.noParent}</Text></Block> : data.home?.access_closed ? <Block><Text>{f.closed}</Text></Block> : <>
+      <CareFocus id={data.patient.id} profile={data.home?.care_profile} />
       {groups.map((group, i) => <Block key={i} title={i ? nextLabel : 'Этот месяц'} gap>
         {!group.length && <Text>{f.emptyPlan}</Text>}
-        {group.map(task => <View key={task.id} style={{ gap: 6 }}><Badge pending={task.state === 'waiting_family'}>{taskBadge(task)}</Badge>
-          <Row first title={`${task.due_at ? date(task.due_at, tz) : task.target_at ? `До ${date(task.target_at, tz)}` : ''}${task.due_at || task.target_at ? ' · ' : ''}${task.title}`} meta={task.state === 'waiting_family' ? task.kind === 'money' ? `Забота: ${data.patient.name} · Требует вашего решения` : 'Три даты на выбор' : task.due_at ? `${time(task.due_at, tz)} · ${task.why}` : 'Дату согласует куратор'} onPress={() => open(task)} />
+        {group.map(task => <View key={task.id} style={{ gap: 6 }}>
+          <Row first title={`${task.due_at ? date(task.due_at, tz) : task.target_at ? `Пройти до ${date(task.target_at, tz)}` : ''}${task.due_at || task.target_at ? ' · ' : ''}${task.title}`} meta={task.state === 'waiting_family' ? task.kind === 'money' ? 'Требует вашего решения' : 'Три даты на выбор' : task.due_at ? `${time(task.due_at, tz)} · ${task.why}` : 'Дату согласует куратор'} onPress={() => open(task)} right={<View style={{ marginLeft: 'auto', alignItems: 'flex-end', maxWidth: '100%' }}><Badge pending={task.state === 'waiting_family'}>{taskBadge(task)}</Badge></View>} />
         </View>)}
       </Block>)}
-      <Block title="Разделы заботы"><Row first title="Открыть медкарту" onPress={() => setMedical(true)} /><Row title="Сервис и деньги" onPress={() => setService(true)} /></Block>
+      <Block title="Разделы заботы"><Row first title="Открыть медкарту" onPress={() => setMedical(true)} /></Block>
       <Block title={`Что уже сделано в ${monthIn(undefined, tz)}`} gap>
         {completed.filter(t => /Терапевт|дневник|выписк/.test(t.title)).slice(0, 3).map(t => <Text key={t.id}>{t.title}</Text>)}
         {!completed.length && <Text>За этот месяц пока нет завершённых дел.</Text>}
         <Button kind="plain" label="Смотреть отчёт месяца" onPress={() => setReport(true)} />
       </Block>
-      <Block title="Годовой план и риски" gap>{data.risks.map(risk => <View key={risk.title} style={{ gap: 8 }}><Text font="strong">{risk.title}</Text><Text size={14} color={colors.muted}>{risk.detail}</Text><Badge pending={risk.status === 'В процессе'}>{risk.status}</Badge></View>)}</Block>
+      <Block title="Годовой план и риски" gap>{data.risks.map(risk => <Row key={risk.title} first title={risk.title} meta={risk.detail} right={<View style={{ marginLeft: 'auto', alignItems: 'flex-end', maxWidth: '100%' }}><Badge pending={risk.status === 'В процессе'}>{risk.status}</Badge></View>} />)}</Block>
     </>)}
-    {service && data?.patient && <Service id={data.patient.id} onClose={() => setService(false)} />}
     {medical && data?.patient && <Medical id={data.patient.id} onClose={() => setMedical(false)} />}
     {picked && <Sheet title={picked.title} onClose={() => setPicked(null)}><Badge>{taskBadge(picked)}</Badge><Text>{picked.why}</Text>{picked.due_at && <Text>{date(picked.due_at, tz)} · {time(picked.due_at, tz)}</Text>}</Sheet>}
     {report && <Report completed={completed} upcoming={data?.tasks || []} tz={tz} onClose={() => setReport(false)} />}

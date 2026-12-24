@@ -40,10 +40,11 @@ function QuestionsBody() {
         {!!q.preview && !data.home?.access_closed && <Text numberOfLines={2} size={14} color={colors.muted}>{q.preview}</Text>}
       </Block>; })}
       {!data.tasks.length && <Block><Text>{f.emptyQuestions}</Text></Block>}
-      <Urgent />
       <Block title="Задать плановый вопрос" gap><Text size={14} color={colors.muted}>Куратор ответит в течение часа (9:00⁠–⁠21:00), медицинский вопрос передаст личному врачу</Text>
         <Field label={f.question} placeholder="Напишите вопрос о самочувствии, анализах или логистике…" value={text} onChangeText={setText} maxLength={2000} multiline error={failed ? f.failed : undefined} />
+        {!text.trim() && <Text size={14} color={colors.muted}>Напишите вопрос, чтобы отправить его куратору.</Text>}
         <Button label={failed ? f.retry : f.send} disabled={!text.trim() || busy} onPress={send} /></Block>
+      <Urgent />
     </>)}
   </Screen>;
 }

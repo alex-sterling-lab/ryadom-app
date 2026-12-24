@@ -1,3 +1,5 @@
+import { LaunchTracker } from './onboarding/LaunchTracker';
+import { CareProfile } from './staff/CareProfile';
 import { Service } from './service/Service';
 import { AttachmentPreview } from './medical/DemoAttachment';
 import { Medical } from './medical/Medical';
@@ -55,11 +57,15 @@ export function FamilyCardScreen({ id, create }: { id: Id; create?: boolean }) {
       {data && <View style={{ flexDirection: wide ? 'row' : 'column', alignItems: 'flex-start' }}>
         <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%' }}>
           <Block title={data.card.patient.name} gap><Text>Согласие на подключение: {data.card.patient.consent === 'pending' ? 'ожидается' : data.card.patient.consent === 'declined' ? 'отказ' : 'получено'}</Text><Text>{data.home.status?.text || 'Статус пока не указан'}</Text>
-            <Text>Врач: {data.card.patient.doctor_name} · {phone(data.card.patient.doctor_phone)}</Text>
+            <Text>Ведущий врач · Москва: {data.card.patient.doctor_name} · {phone(data.card.patient.doctor_phone)}</Text>
+            <Text>WhatsApp / Telegram: демо-синхронизация карточки и общего состояния. Внешние сообщения не отправляются.</Text>
             <Text>Куратор: {data.home.contacts.curator.name} · {phone(data.home.contacts.curator.phone)}</Text>
+            {!data.home.access_closed && <CareProfile id={id} profile={data.home.care_profile} saved={reload} />}
+            {!!data.home.contacts.local_doctor && <Text>{data.home.contacts.local_doctor.name} · {data.home.contacts.local_doctor.role}</Text>}
             {!data.home.access_closed && <StatusEditor id={id} current={data.home.status} onSaved={reload} />}
           </Block>
           <Block>{data.home.access_closed ? <Text>До согласия родителя медицинские данные закрыты для всех, включая куратора. Платные согласования недоступны.</Text> : <><Row first title="Открыть медкарту" onPress={() => setMedical(true)} /><Row title="Сервис и деньги" onPress={() => setService(true)} /></>}</Block>
+          {!data.home.access_closed && <LaunchTracker id={id} tz={data.card.patient.tz} saved={reload} />}
           <Block title="Доступы"><Access id={id} members={data.access.filter(m => m.profile_id !== data.card.patient.profile_id)} onSaved={reload} /></Block>
         </View>
         <View style={{ flex: wide ? 1.5 : undefined, width: wide ? undefined : '100%' }}>
@@ -68,6 +74,7 @@ export function FamilyCardScreen({ id, create }: { id: Id; create?: boolean }) {
             {data.card.tasks.slice().sort((a, b) => Number(['done', 'cancelled'].includes(a.state)) - Number(['done', 'cancelled'].includes(b.state))).map(t => {
               const answer = answerDetails(t);
               return <View key={t.id} style={{ gap: space.s, marginTop: space.s }}><Text font="strong">{t.title}</Text><Text>{t.state === 'cancelled' && answer?.choice === 'reject' ? 'Отказано' : t.state === 'done' ? staff.done : f.states[t.state]} · Срок: {t.due_at || t.reply_by ? date((t.due_at || t.reply_by)!, data.card.patient.tz) : 'не указан'}</Text>
+                {t.care_request === 'shift_report' && <><Text>{t.why}</Text>{(t.options as { photo?: string })?.photo && <AttachmentPreview kind="photo_document" />}</>}
                 {t.medical_request?.startsWith('photo') && <><Text>{t.why}</Text><AttachmentPreview kind={t.medical_request} /></>}
                 {answer && <Text>{`${answer.choice === 'agree' ? 'Согласие' : 'Отказ'} · ${answer.name} · ${moment(answer.at, data.card.patient.tz)}${answer.comment ? ` · ${answer.comment}` : ''}${typeof answer.selected === 'string' ? ` · Дата: ${moment(answer.selected, data.card.patient.tz)}` : ''}`}</Text>}
                 {!['done', 'cancelled', 'waiting_family'].includes(t.state) && <Button kind="plain" label="Завершить" onPress={() => setEditing(editing === t.id ? null : t.id)} />}

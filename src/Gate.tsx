@@ -4,11 +4,11 @@ import { Role } from './contract/types';
 import { ensure, homeOf, role } from './session';
 import { Screen } from './ui/Screen';
 
-interface Props { /** Чей это раздел; им же входим по прямой ссылке. */ of: Role; /** Экран общий: пускаем любую роль. */ any?: boolean; children: ReactNode }
+interface Props { profileId?: string; /** Чей это раздел; им же входим по прямой ссылке. */ of: Role; /** Экран общий: пускаем любую роль. */ any?: boolean; children: ReactNode }
 /** Стоит в маршрутах, а не в экранах: к моменту показа экрана вход уже выполнен. */
-export function Gate({ of, any, children }: Props) {
+export function Gate({ of, any, children, profileId }: Props) {
   const [phase, setPhase] = useState<'loading' | 'error' | 'ready'>(role() ? 'ready' : 'loading');
-  const enter = useCallback(() => { ensure(of).then(() => setPhase('ready'), () => setPhase('error')); }, [of]);
+  const enter = useCallback(() => { ensure(of, profileId).then(() => setPhase('ready'), () => setPhase('error')); }, [of, profileId]);
   useEffect(enter, [enter]);
   if (phase !== 'ready') return <Screen phase={phase} onRetry={enter} />;
   const mine = role();

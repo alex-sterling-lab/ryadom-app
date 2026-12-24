@@ -21,7 +21,7 @@ export function serviceActions(data: Data, user: Profile): ServiceApi {
       const title = kind === 'specialist' ? `${specialist} · ${format === 'home' ? 'Выезд' : 'Онлайн'}` : { tax: 'Документы для налогового вычета', replacement: 'Запрос на замену врача', gift: 'Подписка в подарок · демо без оплаты', watch: 'Интерес к часам с кнопкой вызова' }[kind];
       const old = data.tasks.find(t => t.patient_id === id && t.service_request === kind && t.author_id === user.id && t.title === title && !['done', 'cancelled'].includes(t.state));
       if (old) return old;
-      const task: Task = { id: uuid(), patient_id: id, service_request: kind, kind: price === null ? 'other' : 'money', title,
+      const task: Task = { patient_approved: kind === 'specialist' && user.role === 'parent', id: uuid(), patient_id: id, service_request: kind, kind: price === null ? 'other' : 'money', title,
         why: kind === 'specialist' ? price === null ? 'Терапевт онлайн включён в подписку. Время уточнит куратор.' : 'Требуется согласование плательщика. Это не оплата и не медицинское согласие.' : kind === 'watch' ? 'Обсуждается, пока недоступно. Записан только интерес, вызова нет.' : kind === 'gift' ? 'Демо-заявка на подарок: 50 000 ₽ в месяц за одного родителя. Получателя и его согласие уточнит куратор. Оплаты нет.' : 'Куратор уточнит детали заявки.',
         state: price === null ? 'new' : 'waiting_family', price_rub: price, cost_detail: price === null ? undefined : 'Цена из демо-тарифа',
         author_id: user.id, assignee_id: p.curator_id, family_visible: true, family_result: null, due_at: null, reply_by: null, options: null, answer: null, done_at: null };

@@ -5,6 +5,7 @@ import { useLoad } from '../../useLoad';
 import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
 import { Toggle } from '../../ui/Toggle';
+import { CareOverview } from './CareOverview';
 import { CaregiverAccess } from './CaregiverAccess';
 import { Hospital } from './Hospital';
 import { Rehabilitation } from './Rehabilitation';
@@ -34,6 +35,7 @@ export function Support({ id, section }: { id: string; section: string }) {
       {section === supportSections[1] && <Hospital value={record.hospital} curator={role === 'curator'} busy={busy} tz={tz} save={value => save(() => api.setHospital(id, value))} />}
       {section === supportSections[2] && <Rehabilitation goals={record.rehabilitation} editable={role !== 'child'} busy={busy} tz={tz} save={(goal, value) => save(() => api.setRehabProgress(id, goal, value))} />}
       {section === supportSections[3] && <>
+        <CareOverview day={record.day} />
         <CaregiverAccess value={record.caregiver} parent={role === 'parent'} busy={busy} save={open => save(() => api.setCaregiverAccess(id, open))} />
         <Safety items={record.safety} editable={role !== 'child'} busy={busy} save={(item, done) => save(() => api.setSafetyItem(id, item, done))} />
       </>}

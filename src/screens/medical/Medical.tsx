@@ -10,9 +10,9 @@ import { Diary } from './Diary';
 import { DemoAttachment } from './DemoAttachment';
 import { Support, supportSections } from '../support/Support';
 const requests = [['council', 'Запросить консилиум'], ['second_opinion', 'Запросить второе мнение']] as const;
-export function Medical({ id, parent = false, onClose }: { id: string; parent?: boolean; onClose: () => void }) {
+export function Medical({ id, parent = false, onClose, initialSection = '' }: { initialSection?: string; id: string; parent?: boolean; onClose: () => void }) {
   const { data, phase, reload } = useLoad(useCallback(async () => ({ record: await api.getMedical(id), tasks: (await api.getTasks(id, 'plan')).items, done: (await api.getTasks(id, 'feed')).items, tz: (await api.me()).parents.find(p => p.id === id)?.tz || 'Europe/Samara' }), [id]));
-  const [section, setSection] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
+  const [section, setSection] = useState(initialSection); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
   const request = async (kind: Parameters<MedicalApi['requestMedical']>[1]) => { setBusy(true); setError(''); try { await api.requestMedical(id, kind); reload(); } catch { setError('Не удалось отправить. Проверьте доступ и повторите.'); } finally { setBusy(false); } };
   const groups = [{ title: 'Карта', sections: ['Дневник', 'Документы', 'Отправить фото врачу', 'Лекарства', 'Прививки и обследования', 'Консилиум и второе мнение'] }, { title: 'Лечение и уход', sections: supportSections }];
   return <Sheet title="Медкарта" onClose={onClose}>

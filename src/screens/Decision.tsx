@@ -1,3 +1,4 @@
+import { Payment } from './service/Payment';
 import { useCallback, useState } from 'react';
 import { api } from '../api';
 import { Id, Task } from '../contract/types';
@@ -14,6 +15,7 @@ import { Sheet } from '../ui/Sheet';
 import { Text } from '../ui/Text';
 import { TopBar } from '../ui/TopBar';
 import { taskData } from './family/data';
+import { haptic } from '../ui/haptic';
 import { answerDetails, makeAnswer } from './family/decision';
 
 /** ТЗ §9.5: api.getTask, api.answerDecision, api.getAccess. */
@@ -27,16 +29,16 @@ export function DecisionScreen({ id }: { id: Id }) {
   const submit = async (choice = mode) => {
     if (!data || !task || !choice || busy || (choice === 'reject' && !comment.trim())) return;
     setBusy(true); setFailed(false);
-    try { setSaved(await api.answerDecision(id, makeAnswer(choice, comment, data.me.profile, selected))); setMode(null); }
+    try { setSaved(await api.answerDecision(id, makeAnswer(choice, comment, data.me.profile, selected))); if (choice === 'agree') void haptic(); setMode(null); }
     catch { setFailed(true); } finally { setBusy(false); }
   };
   const details = task && answerDetails(task);
-  const top = <TopBar title={f.decision} back="/home" />;
+  const top = <TopBar title={data?.patient ? `${f.decision} · ${data.patient.name}` : f.decision} back="/home" />;
   return <Screen phase={phase} offline={offline} onRetry={reload} top={top}>
     {top}
-    {phase === 'ready' && !data && <Block><Text>{f.closed}</Text></Block>}
-    {data && task && (data.home?.access_closed ? <Block><Text>{f.closed}</Text></Block> : <>
-      <Block title={task.title} gap><Text font="strong" size={20}>Забота: {data.patient?.name}</Text><Text>{task.why || f.unknown}</Text>{!!task.cost_detail && <Text>{task.cost_detail}</Text>}
+    {phase === 'ready' && !data && <Payment id={id} />}
+    {data && task && (data.home?.access_closed ? <Payment id={id} /> : <>
+      <Block title={task.title} gap><Text>{task.why || f.unknown}</Text>{!!task.cost_detail && <Text>{task.cost_detail}</Text>}
         {task.kind === 'money' && <Text font="strong" size={26}>{task.price_rub === null ? f.noPrice : rubles(task.price_rub)}</Text>}
         {!!task.reply_by && <Text font="strong" size={20}>{`Ответить до ${date(task.reply_by, tz)}`}</Text>}
       </Block>
@@ -51,7 +53,6 @@ export function DecisionScreen({ id }: { id: Id }) {
         {task.kind === 'money' && !canPay && <Text>Решение доступно плательщику.</Text>}
       </Block>}
       {mode && <Sheet title={mode === 'agree' ? f.agree : f.reject} onClose={() => setMode(null)}>
-        <Text>Забота: {data.patient?.name}</Text>
         {mode === 'agree' && task.kind === 'money' && <><Text>{task.price_rub !== null ? rubles(task.price_rub) : f.noPrice}</Text><Text>{f.consent}</Text></>}
         {mode === 'agree' && task.kind === 'date' && selected && <Text>{capital(moment(selected, tz))}</Text>}
         {mode === 'reject' && <Field label={f.comment} help={comment.trim() ? undefined : f.commentRequired} value={comment} onChangeText={setComment} maxLength={2000} multiline />}

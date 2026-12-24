@@ -17,8 +17,11 @@ export function supportSeed(): SupportRecord {
       { id: 'passage', title: 'Проходы свободны от проводов и предметов', done: false },
       { id: 'light', title: 'Освещение у кровати и по пути в ванную проверено', done: false },
       { id: 'bath', title: 'Коврик и поручни в ванной проверены', done: false },
+      { id: 'hygiene', title: 'Гигиена и уход за кожей выполнены', done: false },
+      { id: 'position', title: 'Профилактика пролежней по плану ухода выполнена', done: false },
+      { id: 'falls', title: 'Риск падения: путь и опоры проверены', done: false },
       { id: 'phone', title: 'Телефон и контакты помощи доступны', done: false },
     ],
-    caregiver: { profile_id: caregiverId, name: 'Ольга Соколова', access_open: false, consented_by: null, changed_at: null },
+    caregiver: { profile_id: caregiverId, name: 'Ольга Смирнова', access_open: false, consented_by: null, changed_at: null },
   };
 }

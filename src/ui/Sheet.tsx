@@ -14,7 +14,7 @@ interface Props { title: string; onClose: () => void; children: ReactNode; title
 export function Sheet({ title, onClose, children, titleSize = 26 }: Props) {
   const inset = useSafeAreaInsets();
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <Modal transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.wrap}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t.close} accessibilityRole="button" />
         <View style={styles.sheet} accessibilityViewIsModal>

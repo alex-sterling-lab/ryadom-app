@@ -23,6 +23,6 @@ export function Field({ label, error, help, multiline, style, onFocus, onBlur, .
 }
 const styles = StyleSheet.create({
   wrap: { gap: space.xs + 2 },
-  input: { minHeight: tap + 8, borderWidth: 1, borderRadius: radius.field, backgroundColor: colors.canvas, color: colors.text, fontFamily: fonts.ui, fontVariant: ['tabular-nums'], fontSize: size.body, paddingHorizontal: space.m, paddingVertical: space.m },
+  input: { outlineWidth: 0, minHeight: tap + 8, borderWidth: 1, borderRadius: radius.field, backgroundColor: colors.canvas, color: colors.text, fontFamily: fonts.ui, fontVariant: ['tabular-nums'], fontSize: size.body, paddingHorizontal: space.m, paddingVertical: space.m },
   tall: { minHeight: 120, textAlignVertical: 'top' },
 });

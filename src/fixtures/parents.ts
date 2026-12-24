@@ -14,7 +14,7 @@ export function withParents(data: Data): Data {
   const visit = data.tasks.find(t => t.kind === 'visit' && t.state !== 'done')!;
   data.tasks.push({ ...visit, id: 'father-visit', patient_id: familyIds.father, title: 'Знакомство с личным врачом', why: 'Олег Миронов · домашний визит', preparation: 'Подготовьте вопросы врачу.' });
   data.care = { ...data.care, [familyIds.father]: { risks: [] } };
-  data.profiles.push({ id: caregiverId, role: 'child', access_scope: 'caregiver', name: 'Ольга Соколова', phone: '+7 (000) 000-00-09', deletion_requested_at: null });
+  data.profiles.push({ id: caregiverId, role: 'child', access_scope: 'caregiver', name: 'Ольга Смирнова', phone: '+7 (000) 000-00-09', deletion_requested_at: null });
   data.support = Object.fromEntries(data.patients.map(p => [p.id, supportSeed()]));
   return data;
 }

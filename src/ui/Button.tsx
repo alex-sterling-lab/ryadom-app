@@ -10,7 +10,7 @@ const kinds = {
   /** Белая кнопка на цветном блоке. */ paper: { bg: colors.paper, ink: colors.text, edge: colors.paper },
   /** Крупная тёплая кнопка у родителя. */ accent: { bg: colors.brand, ink: colors.paper, edge: colors.brand },
   outline: { bg: colors.soft, ink: colors.text, edge: colors.soft },
-  text: { bg: colors.canvas, ink: colors.inactive, edge: colors.canvas },
+  text: { bg: colors.canvas, ink: colors.muted, edge: colors.canvas },
   destructive: { bg: colors.canvas, ink: colors.destructive, edge: colors.canvas },
   urgent: { bg: colors.urgent, ink: colors.paper, edge: colors.urgent },
 } as const;
@@ -21,12 +21,12 @@ interface Props {
   style?: StyleProp<ViewStyle>;
 }
 export function Button({ trailing, label, onPress, kind = 'primary', icon, hint, textSize = size.body, minHeight = tap + 8, disabled, stacked, accessibilityLabel, style }: Props) {
-  const c = kinds[kind];
+  const c = disabled ? { bg: colors.soft, ink: colors.muted } : kinds[kind];
   return (
     <Pressable
       accessibilityRole="button" accessibilityLabel={accessibilityLabel || [label, hint].filter(Boolean).join('. ')} accessibilityState={{ disabled: !!disabled }}
       disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [styles.box, { backgroundColor: disabled ? colors.disabled : pressed && (kind === 'primary' || kind === 'accent') ? colors.pressed : pressed && kind === 'urgent' ? colors.urgentPressed : c.bg, minHeight, borderRadius: ['plain', 'paper'].includes(kind) ? 12 : radius.field }, stacked && styles.stacked, pressed && { opacity: 0.9 }, style]}
+      style={({ pressed }) => [styles.box, { backgroundColor: pressed && !disabled && (kind === 'primary' || kind === 'accent') ? colors.pressed : pressed && !disabled && kind === 'urgent' ? colors.urgentPressed : c.bg, minHeight, borderRadius: ['plain', 'paper'].includes(kind) ? 12 : radius.field }, stacked && styles.stacked, pressed && { opacity: 0.9 }, style]}
     >
       {icon && <Icon name={icon} color={c.ink} size={Math.round(textSize * 1.3)} />}
       <View style={styles.words}>

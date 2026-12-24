@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { api } from '../../api';
+import { Watch } from './Watch';
+import { Finance } from './Finance';
+import { Avatar } from '../../ui/Avatar';
 import { ServiceKind, specialists } from '../../contract/service';
 import { rubles } from '../../dates';
 import { useLoad } from '../../useLoad';
@@ -17,10 +20,11 @@ export function Service({ id, onClose }: { id: string; onClose: () => void }) {
     try { await api.requestService(id, kind, kind === 'specialist' ? doctor : undefined, format); setNote('Заявка передана куратору'); reload(); }
     catch { setNote('Не удалось отправить. Проверьте доступ и повторите.'); } finally { setBusy(false); }
   };
-  const sections = ['Вызов специалиста', 'История расходов', 'Архив отчётов', 'Знакомство с командой', 'Подарить заботу родителям', 'Часы с кнопкой вызова'];
+  const sections = ['Вызов специалиста', 'История расходов', 'Архив отчётов', 'Знакомство с командой', 'Подарить заботу родителям', 'Часы с кнопкой вызова', 'Тариф и семейный расчёт'];
   const payer = data?.members.some(m => m.profile_id === data.me.profile.id && m.is_payer);
   const parent = data?.me.role === 'parent';
   const menu = parent ? [sections[3], sections[5]] : sections;
+  if (section === sections[6]) return <Finance id={id} onClose={() => setSection('')} />;
   return <Sheet title={parent ? 'Команда и часы' : 'Сервис и деньги'} onClose={onClose}>
     <Text size={18}>Демо: все данные и заявки вымышлены. Оплаты нет.</Text>
     {phase === 'loading' && <Text size={18}>Загрузка…</Text>}
@@ -47,18 +51,19 @@ export function Service({ id, onClose }: { id: string; onClose: () => void }) {
         {!data.record.reports.length && <Text size={18}>Архив пока пуст.</Text>}{!!report && <Text size={18}>{report}</Text>}
       </>}
       {section === sections[3] && <>
-        <Text size={18}>{data.home.contacts.curator.name} · куратор</Text>
-        <Text size={18}>{data.home.contacts.doctor.name} · {data.home.contacts.doctor.role} · {data.home.contacts.doctor.experience}</Text>
+        <Avatar name={data.home.contacts.curator.name} /><Text size={18}>{data.home.contacts.curator.name} · куратор</Text>
+        <Avatar name={data.home.contacts.doctor.name} /><Text size={18}>{data.home.contacts.doctor.name} · {data.home.contacts.doctor.role} · {data.home.contacts.doctor.experience}</Text>
         <Text size={18}>{data.home.contacts.doctor.education}. {data.home.contacts.doctor.hours}.</Text>
+        {!!data.home.contacts.local_doctor && <><Avatar name={data.home.contacts.local_doctor.name} /><Text size={18}>{data.home.contacts.local_doctor.name} · {data.home.contacts.local_doctor.role}</Text></>}
         {data.me.role !== 'curator' && <Button label="Запросить замену врача" disabled={busy} minHeight={56} onPress={() => request('replacement')} />}
       </>}
       {section === sections[4] && <><Text size={18}>Подписка в подарок: 50 000 ₽ в месяц за одного родителя. Получателя и его согласие уточнит куратор. Это демо-заявка без оплаты.</Text>
         {data.me.role !== 'curator' && <Button label="Оформить подарок · демо" disabled={busy} minHeight={56} onPress={() => request('gift')} />}</>}
-      {section === sections[5] && <><Text size={18}>Обсуждается, пока недоступно. Можно записать интерес к часам. Кнопки вызова пока нет.</Text>
+      {section === sections[5] && <><Watch id={id} />
         {data.me.role !== 'curator' && <Button label="Мне интересны часы" disabled={busy} minHeight={56} onPress={() => request('watch')} />}</>}
       {!!note && <Text size={18} accessibilityLiveRegion="polite">{note}</Text>}
       {!!section && <Text heading size={22}>Заявки и ответы куратора</Text>}
-      {!!section && data.record.requests.filter(t => !parent || (section === sections[3] ? t.service_request === 'replacement' : t.service_request === 'watch')).map(t => <Text key={t.id} size={18}>{t.title} · Забота: {data.me.parents.find(p => p.id === id)?.name} · {t.state === 'waiting_family' ? 'Ждёт плательщика' : t.state === 'done' ? 'Обработано' : t.state === 'cancelled' ? 'Отменено' : 'В работе'}{t.family_result ? ` · ${t.family_result}` : ''}</Text>)}
+      {!!section && data.record.requests.filter(t => !parent || (section === sections[3] ? t.service_request === 'replacement' : t.service_request === 'watch')).map(t => <Text key={t.id} size={18}>{t.title} · {t.state === 'waiting_family' ? 'Ждёт плательщика' : t.state === 'done' ? 'Обработано' : t.state === 'cancelled' ? 'Отменено' : 'В работе'}{t.family_result ? ` · ${t.family_result}` : ''}</Text>)}
       {!!section && payer && data.record.requests.filter(t => t.state === 'waiting_family').map(t => <Button key={t.id} label={`Согласовать: ${t.title}`} minHeight={56} onPress={() => { onClose(); router.push(`/decision/${t.id}`); }} />)}
     </>}
   </Sheet>;

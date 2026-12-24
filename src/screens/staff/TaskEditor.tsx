@@ -12,6 +12,7 @@ export function TaskEditor({ patientId, task, onSaved }: { patientId: Id; task?:
   const [title, setTitle] = useState(task?.title || '');
   const [result, setResult] = useState(task?.family_result || '');
   const [visible, setVisible] = useState(task?.family_visible ?? true);
+  const [patientApproved, setPatientApproved] = useState(false);
   const [kind, setKind] = useState<Kind>('other');
   const [price, setPrice] = useState(''); const [options, setOptions] = useState('');
   const [due, setDue] = useState(''); const [why, setWhy] = useState('');
@@ -26,7 +27,7 @@ export function TaskEditor({ patientId, task, onSaved }: { patientId: Id; task?:
     try {
       const me = await api.me();
       await api.saveTask(task ? { ...task, state: 'done', family_visible: visible, family_result: visible || task.service_request ? result.trim() : null } : {
-        patient_id: patientId, kind, title: title.trim(), why: why.trim(), state: kind === 'money' || kind === 'date' ? 'waiting_family' : 'new', due_at: parsed!.toISOString(), reply_by: kind === 'money' || kind === 'date' ? parsed!.toISOString() : null,
+        patient_approved: kind === 'money' && patientApproved, patient_id: patientId, kind, title: title.trim(), why: why.trim(), state: kind === 'money' || kind === 'date' ? 'waiting_family' : 'new', due_at: parsed!.toISOString(), reply_by: kind === 'money' || kind === 'date' ? parsed!.toISOString() : null,
         assignee_id: me.profile.id, family_visible: visible, family_result: null, price_rub: kind === 'money' ? Number(price) : null, options: kind === 'date' ? dates.map(x => new Date(`${x}T12:00:00Z`).toISOString()) : null, answer: null, done_at: null,
       });
       onSaved();
@@ -37,6 +38,7 @@ export function TaskEditor({ patientId, task, onSaved }: { patientId: Id; task?:
       <Text>Вид задачи</Text>{kinds.map(([value, label]) => <Button key={value} kind="plain" label={`${kind === value ? '✓ ' : ''}${label}`} onPress={() => setKind(value)} />)}
       <Field label="Срок (ГГГГ-ММ-ДД)" value={due} onChangeText={v => { setDue(v); setError(''); }} />
       {kind === 'money' && <Field label="Цена в рублях" value={price} onChangeText={setPrice} />}
+      {kind === 'money' && <Toggle label="Программа согласована с пациентом" hint="Позволяет согласовать только цену при скрытых медданных. Не заменяет ИДС." textSize={17} minHeight={52} on={patientApproved} onPress={() => setPatientApproved(!patientApproved)} />}
       {kind === 'date' && <Field label="Даты через запятую (ГГГГ-ММ-ДД)" value={options} onChangeText={setOptions} />}
       <Field label="Зачем" value={why} onChangeText={v => { setWhy(v); setError(''); }} multiline /></>}
     {!task?.service_request && <Toggle label="Показать семье" on={visible} onPress={() => { setVisible(!visible); setError(''); }} textSize={17} minHeight={52} />}

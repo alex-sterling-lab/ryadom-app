@@ -1,3 +1,7 @@
+import { OnboardingApi } from './onboarding';
+import { OperationsApi } from './operations';
+import { PreferencesApi } from './preferences';
+import { FinanceApi, Payment } from './finance';
 import { ServiceApi } from './service';
 import { MedicalApi } from './medical';
 import { SupportApi } from './support';
@@ -5,11 +9,11 @@ import { AuditLog, DoctorCard, Risk, Id, Json, Level, Member, Message, Note, Pat
 export type ErrorCode = 'unauthorized' | 'forbidden' | 'access_closed' | 'not_found' | 'conflict' | 'invalid' | 'network';
 export class ApiError extends Error { constructor(public code: ErrorCode) { super(code); this.name = 'ApiError'; } }
 export type View = 'plan' | 'feed' | 'questions';
-export type QueueFilter = 'overdue' | 'today' | 'waiting_family' | 'all';
+export type QueueFilter = 'overdue' | 'today' | 'waiting_family' | 'soon' | 'all';
 export type TaskInput = Omit<Task, 'id' | 'author_id'> & { id?: Id };
 export type AccessMember = Member & { name: string; phone: string; gender?: Profile['gender']; relation_label?: string };
-export interface Home { hospital?: import('./support').Hospital | null; family_request?: Task | null; shared_doctor_card?: string | null; access_closed: boolean; status: Status | null; decisions: Task[]; events: Task[]; upcoming: Task | null; contacts: { curator: Profile; doctor_name: string; doctor_phone: string; doctor: DoctorCard; dispatcher_phone: string }; }
-export interface Api extends MedicalApi, SupportApi, ServiceApi {
+export interface Home { shift_report?: import('./support').ShiftReport | null; caregiver?: import('./support').SupportRecord['caregiver'] | null; care_profile?: import('./operations').CareProfile; payments?: Payment[]; hospital?: import('./support').Hospital | null; family_request?: Task | null; shared_doctor_card?: string | null; access_closed: boolean; status: Status | null; decisions: Task[]; events: Task[]; upcoming: Task | null; contacts: { curator: Profile; doctor_name: string; doctor_phone: string; doctor: DoctorCard; local_doctor?: DoctorCard; dispatcher_phone: string }; }
+export interface Api extends OnboardingApi, PreferencesApi, OperationsApi, MedicalApi, SupportApi, ServiceApi, FinanceApi {
   inviteParent(patientId: Id): Promise<Patient>;
   respondInvitation(patientId: Id, accept: boolean): Promise<Patient>;
   requestFamilyCare(patientId: Id): Promise<Task>;

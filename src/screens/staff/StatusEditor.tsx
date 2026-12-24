@@ -24,6 +24,12 @@ export function StatusEditor({ id, current, onSaved }: { id: Id; current: { leve
   };
   return <>
     <View accessibilityRole="radiogroup" style={{ gap: space.s }}>{(Object.keys(levels) as Level[]).map(v => <Choice key={v} label={levels[v]} checked={level === v} onPress={() => setLevel(v)} />)}</View>
+    <Text font="strong">Быстрый конструктор сводки</Text>
+    <Button kind="plain" label="После визита" onPress={() => { setLevel('ok'); setText('Терапевт приходил домой, лечение оставили прежним.'); }} />
+    <Button kind="plain" label="Самочувствие стабильное" onPress={() => setText(t => `${t}${t ? ' ' : ''}Самочувствие стабильное.`)} />
+    <Button kind="plain" label="Ждём план врача" onPress={() => { setLevel('question'); setText('Ждём план врача. Куратор сообщит, когда он будет готов.'); }} />
+    <Button kind="plain" label="Продиктовать сводку в демо" onPress={() => { setLevel('ok'); setText('Мама чувствует себя спокойно. Мы на связи, ближайший визит подтверждён.'); }} />
+    <Text size={13}>Голосовой ввод имитируется, микрофон не используется.</Text>
     <Field label="Новый статус" value={text} onChangeText={setText} multiline />
     <Text>{!text && level === current?.level ? 'Семья видит' : 'Семья увидит'}: {level ? levels[level] : 'выберите уровень'} · {text || current?.text || 'текст статуса'}</Text>
     {!!error && <Text accessibilityRole="alert">{error}</Text>}
