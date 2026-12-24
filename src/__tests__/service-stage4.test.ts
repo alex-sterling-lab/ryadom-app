@@ -1,0 +1,74 @@
+import { createMock, storageKey } from '../api/mock';
+import { story } from '../fixtures/story';
+import { familyIds } from '../fixtures/parents';
+import { caregiverId } from '../fixtures/support';
+import { ids, code, setup } from '../test-support';
+const seeded = () => { const { storage } = setup(); return { storage, api: createMock(storage, story) }; };
+test.each([['home', 24780], ['online', 9640]] as const)('специалист %s: только плательщик согласует, куратор завершает', async (format, rub) => {
+  const { api } = seeded(); await api.demoSignIn('parent');
+  const task = await api.requestService(ids.patient, 'specialist', 'Кардиолог', format);
+  expect(task).toMatchObject({ price_rub: rub, state: 'waiting_family', kind: 'money' });
+  await expect(api.answerDecision(task.id, { choice: 'agree' })).rejects.toEqual(code('forbidden'));
+  await api.demoSignIn('child', familyIds.son);
+  await api.demoSignIn('parent'); await api.setAccess(ids.patient, familyIds.son, true);
+  await api.demoSignIn('child', familyIds.son);
+  await expect(api.answerDecision(task.id, { choice: 'agree' })).rejects.toEqual(code('forbidden'));
+  await api.demoSignIn('curator');
+  expect((await api.getQueue('all')).some(t => t.id === task.id)).toBe(true);
+  await expect(api.saveTask({ ...task, state: 'done', family_result: 'Готово' })).rejects.toEqual(code('conflict'));
+  await api.demoSignIn('child', ids.child); await api.answerDecision(task.id, { choice: 'agree' });
+  await api.demoSignIn('curator'); const approved = (await api.getTask(task.id)).task;
+  await api.saveTask({ ...approved, state: 'done', family_result: 'Приём состоялся' });
+  await api.demoSignIn('parent');
+  expect((await api.getService(ids.patient)).requests[0]).toMatchObject({ price_rub: rub, state: 'done', family_result: 'Приём состоялся' });
+});
+test('терапевт включён, невалидные цены и специальности не принимаются', async () => {
+  const { api } = seeded(); await api.demoSignIn('parent');
+  const therapist = await api.requestService(ids.patient, 'specialist', 'Терапевт', 'online');
+  expect(therapist).toMatchObject({ price_rub: null, state: 'new' });
+  await api.demoSignIn('curator');
+  await api.saveTask({ ...therapist, state: 'done', family_result: 'Онлайн-приём состоялся' });
+  await api.demoSignIn('parent');
+  await expect(api.requestService(ids.patient, 'specialist', 'Терапевт', 'home')).rejects.toEqual(code('invalid'));
+  await expect(api.requestService(ids.patient, 'specialist', 'Хирург', 'online')).rejects.toEqual(code('invalid'));
+  await expect(api.requestService(ids.patient, 'specialist', 'Невролог')).rejects.toEqual(code('invalid'));
+});
+test('расходы, архив и документы: согласование не создаёт оплату, запрос только плательщику', async () => {
+  const { api } = seeded(); await api.demoSignIn('parent');
+  await expect(api.requestService(ids.patient, 'tax')).rejects.toEqual(code('forbidden'));
+  await api.demoSignIn('child'); const before = await api.getService(ids.patient);
+  expect(before.expenses[0].rub).toBe(50000); expect(before.reports).toHaveLength(2);
+  const task = await api.requestService(ids.patient, 'specialist', 'Невролог', 'online');
+  await api.answerDecision(task.id, { choice: 'agree' });
+  expect((await api.getService(ids.patient)).expenses).toEqual(before.expenses);
+  const tax = await api.requestService(ids.patient, 'tax');
+  expect(await api.requestService(ids.patient, 'tax')).toEqual(tax);
+});
+test.each(['replacement', 'gift', 'watch'] as const)('%s: общая заявка, результат куратора и перезапуск', async kind => {
+  const { api, storage } = seeded(); await api.demoSignIn('child');
+  const task = await api.requestService(ids.patient, kind);
+  expect(task.price_rub).toBeNull();
+  await api.demoSignIn('curator'); await api.saveTask({ ...task, state: 'done', family_result: 'Заявка рассмотрена' });
+  const next = createMock(storage, story); await next.demoSignIn('parent');
+  expect((await next.getService(ids.patient)).requests[0].family_result).toBe('Заявка рассмотрена');
+  await next.resetDemo(); await next.demoSignIn('child'); expect((await next.getService(ids.patient)).requests).toEqual([]);
+  expect(storageKey).toBe('ryadom.demo.v7');
+});
+test('согласие, чужой родитель и сиделка защищены в API', async () => {
+  const { api } = seeded(); await api.demoSignIn('child');
+  await expect(api.getService(familyIds.father)).rejects.toEqual(code('access_closed'));
+  await expect(api.requestService(familyIds.father, 'watch')).rejects.toEqual(code('access_closed'));
+  await api.demoSignIn('parent');
+  await expect(api.getService(familyIds.father)).rejects.toEqual(code('forbidden'));
+  await api.demoSignIn('child', caregiverId);
+  await expect(api.getService(ids.patient)).rejects.toEqual(code('forbidden'));
+  await expect(api.requestService(ids.patient, 'gift')).rejects.toEqual(code('forbidden'));
+});
+test('папа и сын: согласие и плательщик независимы от мамы', async () => {
+  const { api } = seeded(); await api.demoSignIn('child', familyIds.son); await api.inviteParent(familyIds.father);
+  await api.demoSignIn('parent', familyIds.fatherProfile); await api.respondInvitation(familyIds.father, true);
+  const task = await api.requestService(familyIds.father, 'specialist', 'Эндокринолог', 'home');
+  await api.demoSignIn('child', familyIds.son); await api.answerDecision(task.id, { choice: 'agree' });
+  expect((await api.getService(familyIds.father)).requests).toHaveLength(1);
+  await api.demoSignIn('curator'); expect((await api.getService(ids.patient)).requests).toHaveLength(0);
+});

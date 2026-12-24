@@ -1,0 +1,8 @@
+node_modules/
+ios/
+build/
+*.p12
+*.mobileprovision
+*.p8
+credentials.json
+.env*

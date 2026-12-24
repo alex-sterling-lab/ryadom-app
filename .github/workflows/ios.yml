@@ -1,0 +1,49 @@
+name: ios
+on: { workflow_dispatch: { inputs: { build: { description: build number, default: "3" } } } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo prebuild -p ios --no-install && (cd ios && pod install)
+      - name: signing
+        env:
+          P12_B64: ${{ secrets.P12_B64 }}
+          P12_PASS: ${{ secrets.P12_PASS }}
+          PROFILE_B64: ${{ secrets.PROFILE_B64 }}
+        run: |
+          K=$RUNNER_TEMP/s.keychain-db
+          echo "$P12_B64" | base64 -d > $RUNNER_TEMP/d.p12
+          echo "$PROFILE_B64" | base64 -d > $RUNNER_TEMP/a.mobileprovision
+          security create-keychain -p tmp $K && security set-keychain-settings -lut 7200 $K && security unlock-keychain -p tmp $K
+          security import $RUNNER_TEMP/d.p12 -k $K -P "$P12_PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k tmp $K >/dev/null
+          security list-keychains -d user -s $K login.keychain-db
+          security cms -D -i $RUNNER_TEMP/a.mobileprovision > $RUNNER_TEMP/p.plist
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' $RUNNER_TEMP/p.plist)
+          for d in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" "$HOME/Library/MobileDevice/Provisioning Profiles"; do mkdir -p "$d"; cp $RUNNER_TEMP/a.mobileprovision "$d/$UUID.mobileprovision"; done
+          echo "PNAME=$(/usr/libexec/PlistBuddy -c 'Print Name' $RUNNER_TEMP/p.plist)" >> $GITHUB_ENV
+          echo "TEAM=$(/usr/libexec/PlistBuddy -c 'Print TeamIdentifier:0' $RUNNER_TEMP/p.plist)" >> $GITHUB_ENV
+      - name: archive
+        run: |
+          W=$(ls -d ios/*.xcworkspace); S=$(basename $W .xcworkspace)
+          # manual signing only for the app target, not for Pods
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open(ARGV[0]); p.targets.each{|t| t.build_configurations.each{|c| s=c.build_settings; s["CODE_SIGN_STYLE"]="Manual"; s["DEVELOPMENT_TEAM"]=ENV["TEAM"]; s["PROVISIONING_PROFILE_SPECIFIER"]=ENV["PNAME"]; s["CODE_SIGN_IDENTITY"]="Apple Distribution"}}; p.save' ios/$S.xcodeproj
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ inputs.build }}" ios/$S/Info.plist
+          xcodebuild -workspace $W -scheme $S -configuration Release -destination 'generic/platform=iOS' -archivePath $RUNNER_TEMP/a.xcarchive archive > $RUNNER_TEMP/x.log 2>&1 || { grep -E 'error:|Signing' $RUNNER_TEMP/x.log | head -30; tail -30 $RUNNER_TEMP/x.log; exit 1; }
+      - name: export and encrypt
+        env: { IPA_KEY: "${{ secrets.IPA_KEY }}" }
+        run: |
+          cat > $RUNNER_TEMP/e.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>$TEAM</string><key>signingStyle</key><string>manual</string><key>manageAppVersionAndBuildNumber</key><false/><key>provisioningProfiles</key><dict><key>com.ryadom.demo</key><string>$PNAME</string></dict></dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/a.xcarchive -exportOptionsPlist $RUNNER_TEMP/e.plist -exportPath $RUNNER_TEMP/out
+          openssl enc -aes-256-cbc -pbkdf2 -in $RUNNER_TEMP/out/*.ipa -out app.ipa.enc -pass env:IPA_KEY
+      - uses: actions/upload-artifact@v4
+        with: { name: ipa, path: app.ipa.enc, retention-days: 1 }

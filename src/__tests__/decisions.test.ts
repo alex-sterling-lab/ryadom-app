@@ -1,0 +1,11 @@
+import { storageKey } from '../api/mock';
+import { code, ids, opened, setup } from '../test-support';
+import { family } from '../fixtures/family';
+const money = family().tasks[4].id, date = family().tasks[5].id;
+test('payer child accepts money only once', async () => { const { api } = setup(); await opened(api); await api.demoSignIn('child'); await api.answerDecision(money, { choice: 'agree' }); await expect(api.answerDecision(money, { choice: 'agree' })).rejects.toEqual(code('conflict')); });
+test.each(['parent', 'curator'] as const)('%s cannot accept money', async role => { const { api } = setup(); await opened(api); await api.demoSignIn(role); await expect(api.answerDecision(money, { choice: 'agree' })).rejects.toEqual(code('forbidden')); });
+test('nonpayer child cannot accept money', async () => { const { api, storage } = setup(); const d = family(); d.members[0].is_payer = false; d.members[0].access_open = true; await storage.setItem(storageKey, JSON.stringify(d)); await api.demoSignIn('child'); await expect(api.answerDecision(money, { choice: 'agree' })).rejects.toEqual(code('forbidden')); });
+test.each(['child', 'parent'] as const)('%s can select date', async role => { const { api } = setup(); await opened(api); await api.demoSignIn(role); expect((await api.answerDecision(date, { choice: 'agree', selected: '2027-01-01T08:00:00.000Z' })).answer).toMatchObject({ choice: 'agree', selected: '2027-01-01T08:00:00.000Z' }); });
+test('curator cannot select date', async () => { const { api } = setup(); await api.demoSignIn('curator'); await expect(api.answerDecision(date, 'x')).rejects.toEqual(code('forbidden')); });
+test.each(['child', 'parent'] as const)('%s cannot set status or save task', async role => { const { api } = setup(); await api.demoSignIn(role); await expect(api.setStatus(ids.patient, 'ok', 'x')).rejects.toEqual(code('forbidden')); await expect(api.saveTask(family().tasks[0])).rejects.toEqual(code('forbidden')); });
+test('curator can set status and save task', async () => { const { api } = setup(); await api.demoSignIn('curator'); expect((await api.setStatus(ids.patient, 'ok', 'Демо')).level).toBe('ok'); expect((await api.saveTask(family().tasks[0])).id).toBe(family().tasks[0].id); });
