@@ -76,7 +76,7 @@ test('биллинг не обходит согласие, удаление, п�
 });
 test('старые ответы выдаются по белому списку без медицинских комментариев', async () => {
   const { storage } = setup(); const data = story(), task = data.tasks.find(t => t.kind === 'money')!;
-  task.state = 'in_progress'; task.answer = { choice: 'agree', actor_id: ids.child, actor_name: 'СЕКРЕТ ФИО', at: '2026-12-25T10:00:00Z', comment: 'СЕКРЕТ лечение', selected: 'СЕКРЕТ дата' };
+  task.state = 'in_progress'; task.answer = { choice: 'agree', actor_id: ids.child, actor_name: 'СЕКРЕТ ФИО', at: '2026-12-24T10:00:00Z', comment: 'СЕКРЕТ лечение', selected: 'СЕКРЕТ дата' };
   const api = createMock(storage, () => data); await api.demoSignIn('parent'); await api.setAccess(ids.patient, ids.child, false);
   await api.demoSignIn('child'); const result = await api.getPayment(task.id);
   expect(result.decision?.actor_name).toBe('Катя Лаврова');
@@ -95,7 +95,7 @@ test.each(['pending', 'declined', 'deleted', 'invisible', 'no_patient_approval']
   const task = data.tasks.find(t => t.kind === 'money')!;
   data.members.find(m => m.profile_id === ids.child)!.access_open = false;
   if (mode === 'pending' || mode === 'declined') data.patients[0].consent = mode;
-  if (mode === 'deleted') data.profiles.find(p => p.id === ids.parent)!.deletion_requested_at = '2026-12-25T10:00:00Z';
+  if (mode === 'deleted') data.profiles.find(p => p.id === ids.parent)!.deletion_requested_at = '2026-12-24T10:00:00Z';
   if (mode === 'invisible') task.family_visible = false;
   if (mode === 'no_patient_approval') delete task.patient_approved;
   const api = createMock(storage, () => data); await api.demoSignIn('child');

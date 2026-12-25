@@ -40,7 +40,7 @@ export function financeActions(data: Data, user: Profile): Pick<FinanceApi, 'get
       const p = financePatient(data, id, user); const r = record(id); r.family_count = count;
       const old = data.tasks.find(t => t.patient_id === id && t.author_id === user.id && t.service_request === 'family_quote' && !['done', 'cancelled'].includes(t.state));
       const task: Task = { id: old?.id || uuid(), patient_id: id, service_request: 'family_quote', kind: 'other',
-        title: `Расчёт семейной подписки · ещё ${count} чел.`, why: `Демо: +${count * 35000} ₽/мес. Обсудить договор и согласие каждого участника; подключения и оплаты нет.`,
+        title: `Расчёт семейной подписки · ещё ${count} чел.`, why: `Дополнительно +${count * 35000} ₽/мес. Обсудить договор и согласие каждого участника; подключения и оплаты нет.`,
         state: 'new', price_rub: null, due_at: null, reply_by: null, assignee_id: p.curator_id, author_id: user.id,
         family_visible: false, family_result: null, options: null, answer: null, done_at: null };
       if (old) Object.assign(old, task); else data.tasks.push(task);

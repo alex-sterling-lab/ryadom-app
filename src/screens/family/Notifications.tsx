@@ -18,7 +18,7 @@ export function Notifications({ close }: { close: () => void }) {
     catch { setError('Не удалось сохранить настройку. Попробуйте ещё раз.'); } finally { setBusy(false); }
   };
   return <Sheet title="Уведомления" onClose={close}>
-    <Text>Демонстрационные настройки. Сохраняются в этом приложении; сообщения и push не отправляются.</Text>
+
     {phase === 'loading' && <Text>Загружаем настройки…</Text>}
     {phase === 'error' && <Button kind="plain" label="Повторить загрузку настроек" onPress={reload} />}
     {!!error && <Text accessibilityRole="alert">{error}</Text>}

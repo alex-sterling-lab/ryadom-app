@@ -1,5 +1,4 @@
 import { LaunchTracker } from './onboarding/LaunchTracker';
-import { CareFocus } from './home/CareFocus';
 import { BillingList } from './service/BillingList';
 import { usePatientSelection } from '../family-selection';
 import { useRouter } from 'expo-router';
@@ -46,11 +45,10 @@ function HomeBody({ preview }: { preview: Preview }) {
   const day = days.find(d => d.key === picked);
   const urgent = !data?.home.access_closed && data?.home.status?.level === 'urgent';
   return <Screen tabs phase={preview === 'loading' || preview === 'error' ? preview : phase} offline={offline || preview === 'offline'} onRetry={reload}>
-    {data && <><Head patient={data.patient} /><ParentPicker parents={data.parents} /><Invitation patient={data.patient} onSaved={reload} />
+    {data && <><Head patient={data.patient} /><ParentPicker parents={data.parents} clock /><Invitation patient={data.patient} onSaved={reload} />
       {data.home.access_closed ? <Block><Letter mark={t.closed(data.patient.relation_label)} text={t.closedHint} /></Block> : <>
         {data.scenario === 'onboarding' ? <LaunchTracker id={data.patient.id} tz={data.patient.tz} saved={reload} /> : data.home.hospital?.active ? <HospitalNotice value={data.home.hospital} tz={data.patient.tz} /> : <Summary home={data.home} patient={data.patient} />}
         {data.scenario !== 'onboarding' && <><Ask tasks={data.home.decisions} tz={data.patient.tz} onOpen={task => router.push(`/decision/${task.id}`)} />
-        <CareFocus id={data.patient.id} profile={data.home.care_profile} />
         {urgent && <Urgent compact />}
         <View style={{ marginTop: 24, paddingHorizontal: 20 }}><SectionTitle>Дни с визитами</SectionTitle></View>
         <Rail days={days} active={day?.key || days.find(d => d.when === 'today')!.key} onPick={d => setPicked(d.key)} />

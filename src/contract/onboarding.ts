@@ -7,4 +7,9 @@ export interface OnboardingApi {
   getLaunch(id: string): Promise<Launch | null>;
   updateLaunch(id: string, action: LaunchAction): Promise<Launch>;
 }
-export const launchDone = (v: Launch) => [!!v.slot, !!v.card_channel, v.photos > 0 && v.archives_requested && !!v.consent_at, !!v.exam_at, !!v.approved_at];
+export const launchDone = (v: Launch) => {
+  const first = !!v.slot, second = first && !!v.card_channel;
+  const third = second && v.photos > 0 && v.archives_requested && !!v.consent_at;
+  const fourth = third && !!v.exam_at;
+  return [first, second, third, fourth, fourth && !!v.approved_at];
+};

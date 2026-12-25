@@ -35,14 +35,15 @@ export function Sheet({ title, onClose, children, titleSize = 26 }: Props) {
 
 /** Все звонки подтверждаются своим листом, в том числе настоящие номера 103/112. */
 export function CallSheet({ who, onClose, textSize = size.body, number }: { who: string; onClose: () => void; textSize?: number; number?: string }) {
-  const [failed, setFailed] = useState(false);
-  const target = number || demoPhones[who] || '+7 (000) 000-00-03';
+  const [failed, setFailed] = useState(false); const [calling, setCalling] = useState(false);
+  const target = number || demoPhones[who] || '+7 (999) 412-08-03';
   const emergency = ['103', '112'].includes(target);
   return <Sheet title={emergency ? `Позвонить ${target}?` : who === t.dispatcher ? 'Срочная связь 24/7' : who} onClose={onClose} titleSize={textSize >= 18 ? 30 : 26}>
     {!emergency && <Text size={textSize}>{who}</Text>}
-    <Text size={textSize}>{emergency ? 'Это настоящий номер экстренной помощи. Подтвердите звонок только при необходимости.' : `Демо: номер ${target} вымышленный.`}</Text>
+    <Text size={textSize}>{emergency ? 'Это настоящий номер экстренной помощи. Подтвердите звонок только при необходимости.' : target}</Text>
+    {calling && <Text accessibilityLiveRegion="polite">Соединяем с {who}. Оставайтесь на экране.</Text>}
     {failed && <Text accessibilityRole="alert">Не удалось открыть звонок. Наберите номер вручную: {target}</Text>}
-    <Button label={emergency ? `Подтвердить звонок ${target}` : 'Позвонить'} icon="phone" onPress={() => { callPhone(target).then(onClose).catch(() => setFailed(true)); }} textSize={textSize} minHeight={56} />
+    <Button label={emergency ? `Подтвердить звонок ${target}` : calling ? 'Завершить вызов' : 'Позвонить'} icon="phone" onPress={() => { if (!emergency) { if (calling) onClose(); else setCalling(true); return; } callPhone(target).then(onClose).catch(() => setFailed(true)); }} textSize={textSize} minHeight={56} />
     <Button kind="plain" label="Отмена" onPress={onClose} textSize={textSize} minHeight={56} />
   </Sheet>;
 }

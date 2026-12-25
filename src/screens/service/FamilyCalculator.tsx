@@ -19,7 +19,7 @@ export function FamilyCalculator({ id, value, payer, onSaved }: { id: string; va
     <Text>Добавьте второго родителя или другого члена семьи: +{rubles(value.family_rate_rub)}/мес за человека вместо {rubles(value.base_rub)}.</Text>
     {[1, 2, 3].map(n => <Choice key={n} label={`Ещё ${n} чел.`} checked={count === n} onPress={() => { setCount(n); setNote(''); }} />)}
     <Text font="strong">Дополнительно: {rubles(extra)}/мес · Всего: {rubles(total)}/мес</Text>
-    <Text>Пример расчёта для полного тарифа «Забота о родителях». Условия демонстрационные; договор и согласие каждого участника оформляются отдельно.</Text>
+    <Text>Пример расчёта для полного тарифа «Забота о родителях». Договор и согласие каждого участника оформляются отдельно.</Text>
     {payer && <Button label="Передать расчёт куратору" disabled={busy} onPress={send} />}
     {!!value.family_count && <Text>{`Последний переданный расчёт: ещё ${value.family_count} чел.`}</Text>}
     {!!note && <Text accessibilityLiveRegion="polite">{note}</Text>}

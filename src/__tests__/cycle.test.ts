@@ -20,7 +20,7 @@ test('отказ виден куратору и семье, но решение 
   const decision = (await api.getHome(ids.patient)).decisions.find(t => t.kind === 'money')!;
   await api.answerDecision(decision.id, { choice: 'reject', comment: 'Не подходит', actor_name: 'Подмена' });
   const own = (await api.getTask(decision.id)).task;
-  expect(own.state).toBe('cancelled'); expect(own.answer).toMatchObject({ choice: 'reject', comment: 'Не подходит', actor_name: 'Демо Дочь' });
+  expect(own.state).toBe('cancelled'); expect(own.answer).toMatchObject({ choice: 'reject', comment: 'Не подходит', actor_name: 'Катя Лаврова' });
   await api.demoSignIn('curator'); const card = await api.getCard(ids.patient);
   expect(card.tasks.find(t => t.id === decision.id)?.answer).toEqual(own.answer);
   await expect(api.saveTask({ ...own, state: 'done', family_result: 'Выполнено' })).rejects.toEqual(code('conflict'));

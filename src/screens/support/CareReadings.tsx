@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { CareMetric, CareReading } from '../../contract/support';
 import { Button } from '../../ui/Button';
-import { Choice } from '../../ui/Choice';
+import { Segments } from '../../ui/Segments';
+import { View } from 'react-native';
 import { Field } from '../../ui/Field';
 import { Text } from '../../ui/Text';
 import { moment } from '../../dates';
@@ -13,9 +14,9 @@ export function CareReadings({ items, busy, save, tz }: { items: CareReading[]; 
   const valid = value.trim() !== '' && Number.isFinite(number) && number > 0 && (metric !== 'pressure' || Number.isInteger(number) && Number.isInteger(bottom) && bottom > 0 && bottom < number);
   const send = async () => { if (await save(metric, number, metric === 'pressure' ? bottom : undefined)) { setValue(''); setSecond(''); } };
   return <><Text heading size={24}>Замеры</Text>
-    {metrics.map(([key, label]) => <Choice key={key} label={label} displayLabel={key === 'temperature' ? 'Темпе­ратура' : label} checked={metric === key} onPress={() => setMetric(key)} />)}
-    <Field label={metric === 'pressure' ? 'Верхнее давление' : metric === 'sugar' ? 'Сахар, ммоль/л' : 'Температура, °C'} keyboardType="decimal-pad" value={value} onChangeText={setValue} />
-    {metric === 'pressure' && <Field label="Нижнее давление" keyboardType="number-pad" value={second} onChangeText={setSecond} />}
+    <Segments label="Вид замера" items={metrics.map(([key, label]) => [key, label])} value={metric} disabled={busy} choose={key => { setMetric(key); setValue(''); setSecond(''); }} />
+    <View style={{ flexDirection: 'row', gap: 12 }}><View style={{ flex: 1 }}><Field label={metric === 'pressure' ? 'Верхнее' : metric === 'sugar' ? 'Сахар, ммоль/л' : 'Температура, °C'} placeholder={metric === 'pressure' ? '125' : ''} keyboardType="decimal-pad" value={value} onChangeText={setValue} /></View>
+    {metric === 'pressure' && <View style={{ flex: 1 }}><Field label="Нижнее" placeholder="80" keyboardType="number-pad" value={second} onChangeText={setSecond} /></View>}</View>
     <Button label="Сохранить замер" disabled={busy || !valid} onPress={send} minHeight={56} />
     {items.map(item => <Text key={item.id} size={18}>{metrics.find(m => m[0] === item.metric)?.[1]}: {item.value}{item.second !== undefined ? `/${item.second}` : ''} {metrics.find(m => m[0] === item.metric)?.[2]} · {moment(item.at, tz)}</Text>)}
   </>;

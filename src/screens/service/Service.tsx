@@ -3,6 +3,8 @@ import { useRouter } from 'expo-router';
 import { api } from '../../api';
 import { Watch } from './Watch';
 import { Finance } from './Finance';
+import { Row } from '../../ui/Row';
+import { Chips } from '../../ui/Chips';
 import { Avatar } from '../../ui/Avatar';
 import { ServiceKind, specialists } from '../../contract/service';
 import { rubles } from '../../dates';
@@ -26,21 +28,21 @@ export function Service({ id, onClose }: { id: string; onClose: () => void }) {
   const menu = parent ? [sections[3], sections[5]] : sections;
   if (section === sections[6]) return <Finance id={id} onClose={() => setSection('')} />;
   return <Sheet title={parent ? 'Команда и часы' : 'Сервис и деньги'} onClose={onClose}>
-    <Text size={18}>Демо: все данные и заявки вымышлены. Оплаты нет.</Text>
+
     {phase === 'loading' && <Text size={18}>Загрузка…</Text>}
     {phase === 'error' && <><Text size={18}>Раздел недоступен. Проверьте согласие и доступ.</Text><Button label="Повторить загрузку сервиса" minHeight={56} onPress={reload} /></>}
     {data && phase === 'ready' && <>
       <Text size={18}>{data.me.parents.find(p => p.id === id)?.name}</Text>
-      {section ? <Button kind="plain" label="Разделы сервиса" minHeight={56} onPress={() => { setSection(''); setNote(''); setReport(''); }} /> : menu.map(s => <Button key={s} kind="plain" label={s} minHeight={56} onPress={() => setSection(s)} />)}
+      {section ? <Button kind="plain" label="Разделы сервиса" minHeight={56} onPress={() => { setSection(''); setNote(''); setReport(''); }} /> : menu.map((s, i) => <Row key={s} first={!i} title={s} onPress={() => setSection(s)} />)}
       {!!section && <Text heading size={24}>{section}</Text>}
       {section === sections[0] && <>
         <Text size={18}>Узкий специалист: выезд 24 780 ₽, онлайн 9 640 ₽. Терапевт онлайн включён. Расходы согласует только плательщик.</Text>
-        {specialists.map(s => <Button key={s} kind="plain" label={`${doctor === s ? '✓ ' : ''}${s}`} minHeight={56} onPress={() => setDoctor(s)} />)}
+        <Chips label="Специалист" items={specialists.map(s => [s, s])} value={doctor} choose={setDoctor} />
         {data.me.role !== 'curator' && <><Button label={doctor === 'Терапевт' ? 'Запросить терапевта онлайн · включено' : 'Запросить онлайн · 9 640 ₽'} disabled={busy} minHeight={56} onPress={() => request('specialist', 'online')} />
           {doctor !== 'Терапевт' && <Button label="Запросить выезд · 24 780 ₽" disabled={busy} minHeight={56} onPress={() => request('specialist', 'home')} />}</>}
       </>}
       {section === sections[1] && <>
-        <Text size={18}>История фактических демо-расходов. Согласованные заявки ниже ещё не означают оплату.</Text>
+        <Text size={18}>История расходов по договору. Согласованные заявки ниже ещё не означают оплату.</Text>
         {data.record.expenses.map(e => <Text key={e.id} size={18}>{new Date(e.date + 'T12:00:00Z').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })} · {e.title} · {rubles(e.rub)}</Text>)}
         {!data.record.expenses.length && <Text size={18}>Расходов пока нет.</Text>}
         <Text size={18}>Документы запрашивает плательщик. Возможность и сумму налогового вычета здесь не определяем.</Text>
@@ -57,8 +59,8 @@ export function Service({ id, onClose }: { id: string; onClose: () => void }) {
         {!!data.home.contacts.local_doctor && <><Avatar name={data.home.contacts.local_doctor.name} /><Text size={18}>{data.home.contacts.local_doctor.name} · {data.home.contacts.local_doctor.role}</Text></>}
         {data.me.role !== 'curator' && <Button label="Запросить замену врача" disabled={busy} minHeight={56} onPress={() => request('replacement')} />}
       </>}
-      {section === sections[4] && <><Text size={18}>Подписка в подарок: 50 000 ₽ в месяц за одного родителя. Получателя и его согласие уточнит куратор. Это демо-заявка без оплаты.</Text>
-        {data.me.role !== 'curator' && <Button label="Оформить подарок · демо" disabled={busy} minHeight={56} onPress={() => request('gift')} />}</>}
+      {section === sections[4] && <><Text size={18}>Подписка в подарок: 50 000 ₽ в месяц за одного родителя. Получателя и его согласие уточнит куратор. Получателя и согласие уточнит куратор.</Text>
+        {data.me.role !== 'curator' && <Button label="Оформить подарок" disabled={busy} minHeight={56} onPress={() => request('gift')} />}</>}
       {section === sections[5] && <><Watch id={id} />
         {data.me.role !== 'curator' && <Button label="Мне интересны часы" disabled={busy} minHeight={56} onPress={() => request('watch')} />}</>}
       {!!note && <Text size={18} accessibilityLiveRegion="polite">{note}</Text>}

@@ -3,17 +3,17 @@ import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
 import { colors, fonts, radius, size, space, tap } from '../theme';
 import { Text } from './Text';
 
-interface Props extends TextInputProps { label: string; error?: string; help?: string }
+interface Props extends TextInputProps { label: string; error?: string; help?: string; hideLabel?: boolean }
 /** Поле ввода: подпись всегда видна, ошибка стоит под полем. */
-export function Field({ label, error, help, multiline, style, onFocus, onBlur, ...rest }: Props) {
+export function Field({ label, error, help, hideLabel, multiline, style, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const id = useId();
   const edge = error ? colors.destructive : focused ? colors.brand : colors.fieldLine;
   return (
     <View style={styles.wrap}>
-      <Text nativeID={id} font="strong" size={size.small}>{label}</Text>
+      {!hideLabel && <Text nativeID={id} font="strong" size={size.small}>{label}</Text>}
       <TextInput
-        {...rest} multiline={multiline} accessibilityLabel={label} accessibilityLabelledBy={id} placeholderTextColor={colors.muted}
+        {...rest} multiline={multiline} accessibilityLabel={label} accessibilityLabelledBy={hideLabel ? undefined : id} placeholderTextColor={colors.muted}
         onFocus={e => { setFocused(true); onFocus?.(e); }} onBlur={e => { setFocused(false); onBlur?.(e); }}
         style={[styles.input, { borderColor: edge }, multiline && styles.tall, style]}
       />

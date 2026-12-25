@@ -6,7 +6,7 @@ import { Text } from '../../ui/Text';
 import { Day } from './days';
 import { Button } from '../../ui/Button';
 export function Head({ patient }: { patient: Patient }) {
-  return <View style={{ paddingHorizontal: space.xl, paddingTop: 16 }}><Brand clock /></View>;
+  return <View style={{ paddingHorizontal: space.xl, paddingTop: 16 }}><Brand /></View>;
 }
 export function Parents({ parents, index, onSwitch }: { parents: Patient[]; index: number; onSwitch: (index: number) => void }) {
   if (parents.length < 2) return null;

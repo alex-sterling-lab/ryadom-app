@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Text } from '../../ui/Text';
 export function Rehabilitation({ goals, editable, busy, save, tz }: { goals: RehabGoal[]; editable: boolean; busy: boolean; save: (id: string, value: number) => void; tz: string }) {
-  return <><Text size={18}>Демонстрационные цели. Индивидуальный план и нагрузку определяет врач.</Text>
+  return <><Text size={18}>План восстановления и нагрузку определяет врач.</Text>
     {goals.map(goal => <Goal key={goal.id} goal={goal} editable={editable} busy={busy} save={save} tz={tz} />)}
   </>;
 }

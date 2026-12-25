@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { colors, size, space, tap } from '../theme';
 import { Icon, IconName } from './Icon';
 import { Text } from './Text';
@@ -17,7 +17,7 @@ export function Row({ title, meta, icon, onPress, first, onAccent, right, textSi
   const body = (
     <>
       {icon && <Icon name={icon} color={colors.muted} />}
-      <View style={[styles.words, large && { flex: 0, width: '100%' }, Platform.OS === 'web' && ({ minWidth: 'min-content' } as unknown as ViewStyle)]}>
+      <View style={[styles.words, large && { flex: 0, width: '100%' }]}>
         <Text font="strong" size={textSize || (onAccent ? size.body + 1 : size.body)}>{title}</Text>
         {!!meta && <Text size={textSize || (onAccent ? size.body - 1 : size.small)} color={onAccent ? colors.text : colors.muted}>{meta}</Text>}
       </View>

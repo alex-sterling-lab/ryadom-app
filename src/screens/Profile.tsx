@@ -22,6 +22,7 @@ import { TopBar } from '../ui/TopBar';
 import { AccessList } from './family/AccessList';
 import { FamilyCare } from './family/FamilyCare';
 import { Invitation } from './family/Invitation';
+import { TourAnchor } from '../tour/Anchor';
 import { Notifications } from './family/Notifications';
 export function ProfileScreen() {
   const selected = usePatientSelection(); return <ProfileBody key={selected} />;
@@ -40,13 +41,12 @@ function ProfileBody() {
   };
   return <Screen tabs phase={phase} offline={offline} onRetry={reload}><TopBar title="Профиль" />
     {data && <>
-      <Block gap><Avatar name={data.me.profile.name} size={56} /><Text heading font="title" size={28}>{data.me.profile.name}</Text><Text>{phone(data.me.profile.phone)}</Text>
-        <Text size={14} color={colors.muted}>{data.members.some(m => m.profile_id === data.me.profile.id && m.is_payer) ? 'Плательщик' : 'Близкий человек'}</Text></Block>
+      <View style={{ paddingHorizontal: 20, marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar name={data.me.profile.name} size={44} /><View style={{ flex: 1 }}><Text heading font="title" size={22}>{data.me.profile.name}</Text><Text size={13} color={colors.muted}>{phone(data.me.profile.phone)} · {data.members.some(m => m.profile_id === data.me.profile.id && m.is_payer) ? 'Плательщик' : 'Близкий человек'}</Text></View></View>
       <ParentPicker parents={data.me.parents} />
       {data.home && <><Team home={data.home} patientId={data.patient.id} profile /><Block><Row first title="Диспетчерская 24/7" meta="Круглосуточно · обычно отвечаем за 30 сек" icon="phone" onPress={() => setCall(true)} /></Block>
         <AccessList members={data.members} home={data.home} parentId={data.patient?.profile_id} /></>}
       {data.patient && <><Invitation patient={data.patient} onSaved={reload} />{(data.patient.consent !== 'accepted' || !data.members.some(m => m.profile_id === data.me.profile.id && m.is_payer)) && <FamilyCare patientId={data.patient.id} request={data.home?.family_request} onSaved={reload} />}</>}
-      {data.patient && <ServiceLinks id={data.patient.id} payer={data.members.some(m => m.profile_id === data.me.profile.id && m.is_payer)} open={!data.home?.access_closed} accepted={data.patient.consent === 'accepted'} />}
+      {data.patient && <TourAnchor step={2}><ServiceLinks id={data.patient.id} payer={data.members.some(m => m.profile_id === data.me.profile.id && m.is_payer)} open={!data.home?.access_closed} accepted={data.patient.consent === 'accepted'} /></TourAnchor>}
       <Block><Row first title="Уведомления" meta="Telegram · WhatsApp · Push" onPress={() => setNotifications(true)} /></Block>
       <View style={{ paddingHorizontal: 20, marginTop: 24, gap: 12 }}><Leave />{done || data.me.profile.deletion_requested_at ? <Text>{f.deleteDone}</Text> : <Button kind="destructive" textSize={14} label={f.delete} onPress={() => { setFailed(false); setStep(1); }} />}</View>
     </>}

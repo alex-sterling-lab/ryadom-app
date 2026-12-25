@@ -1,4 +1,4 @@
-import { LaunchTracker } from './onboarding/LaunchTracker';
+import { LaunchConsent } from './onboarding/LaunchConsent';
 import { Rights } from './family/Rights';
 import { Service } from './service/Service';
 import { Medical } from './medical/Medical';
@@ -43,16 +43,17 @@ export function ParentScreen() {
       <View style={styles.head}><Text size={22} font="title">{data.patient.name}</Text></View><Invitation patient={data.patient} parent senderName={data.members.find(m => m.profile_id === data.patient.invitation?.sender_id)?.name} onSaved={reload} />
       <Emergency onCall={setWho} />
       {data.home.care_profile === 'heavy' && <Block fill="soft"><Text size={18}>Ваш кабинет ведут семья и сиделка. Куратор рядом и поможет со всеми вопросами.</Text></Block>}
-      {!data.home.access_closed && <LaunchTracker id={data.patient.id} tz={data.patient.tz} saved={reload} />}
       <HospitalNotice value={data.home.hospital} tz={data.patient.tz} />
       <View style={styles.visit}><SectionTitle>Ближайший визит</SectionTitle><Text heading font="title" size={34}>{visit?.due_at ? capital(moment(visit.due_at, data.patient.tz)) : 'Визитов пока нет'}</Text>
         {visit && <Text size={18}>{visit.title === 'Медсестра измерит давление' ? 'Медсестра измерит давление и возьмёт анализы' : visit.title}</Text>}
         {!!visit && <View style={styles.prepare}><Text font="strong" size={18}>Перед визитом:</Text><Text size={18}>{visit.preparation || visit.why}</Text></View>}
       </View>
-      <View style={styles.call}><Button icon="phone" label="Позвонить куратору Марине" textSize={17} minHeight={56} style={{ paddingHorizontal: 8, gap: 4 }} onPress={() => setWho(data.home.contacts.curator.name)} /><Voice id={data.patient.id} /></View>
+      <View style={styles.call}><Button icon="phone" trailing={<Avatar name="Марина Ветрова" size={28} />} label="Позвонить куратору Марине" textSize={17} minHeight={56} style={{ paddingHorizontal: 8, gap: 4 }} onPress={() => setWho(data.home.contacts.curator.name)} /><Voice id={data.patient.id} /></View>
+      <LaunchConsent id={data.patient.id} saved={reload} />
       <Block title={p.family} gap>{data.members.map(member => <Toggle key={member.profile_id} label={`${member.name} (${member.relation_label || 'близкий человек'})`} hint={member.access_open ? p.familyOn : p.familyOff} disabled={data.patient.consent !== 'accepted'} on={member.access_open} onPress={() => { if (data.patient.consent === 'accepted') setAsking(member); }} textSize={18} minHeight={parentTap} />)}</Block>
       {!!data.home.shared_doctor_card && <Block title="Визитка от близкого человека" gap><Avatar name={data.home.contacts.doctor_name} /><Text size={18}>{data.home.shared_doctor_card}</Text></Block>}
-      {!data.home.access_closed && <Block><Row first title="Медкарта и показатели" textSize={18} onPress={() => setMedical(true)} /><Row title="Команда и часы" textSize={18} onPress={() => setService(true)} /><Row title="Договор и инфор­мированные согласия (ИДС)" textSize={18} onPress={() => setRights(true)} /></Block>}
+      {!data.home.access_closed && <Block><Row first title="Медкарта и показатели" textSize={18} onPress={() => setMedical(true)} /><Row title="Команда и умные часы" textSize={18} onPress={() => setService(true)} /></Block>}
+      {!data.home.access_closed && <Button kind="text" label="Договор и согласия (ИДС)" textSize={16} onPress={() => setRights(true)} />}
       <View style={styles.leave}><Leave textSize={18} parent /></View>
     </>}
     {rights && data && <Rights id={data.patient.id} kind="documents" onClose={() => setRights(false)} />}
@@ -64,6 +65,6 @@ export function ParentScreen() {
 }
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 20, paddingTop: 16 },
-  visit: { paddingHorizontal: 20, marginTop: 24, gap: 12 }, prepare: { backgroundColor: colors.soft, borderRadius: 16, padding: 16, gap: 6 },
-  call: { paddingHorizontal: 20, marginTop: 24, gap: 8 }, leave: { paddingHorizontal: 20, marginTop: 24 },
+  visit: { paddingHorizontal: 20, marginTop: 16, gap: 8 }, prepare: { backgroundColor: colors.soft, borderRadius: 16, padding: 16, gap: 6 },
+  call: { paddingHorizontal: 20, marginTop: 16, gap: 8 }, leave: { paddingHorizontal: 20, marginTop: 24 },
 });

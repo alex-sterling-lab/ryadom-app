@@ -16,7 +16,7 @@ export function Rights({ id, kind, onClose }: { id: string; kind: 'documents' | 
   const tz = data?.me.parents.find(p => p.id === id)?.tz || 'Europe/Samara';
   const request = data?.rights.copies;
   return <Sheet title={section === 'documents' ? 'Договор и инфор­мированные согласия (ИДС)' : 'Журнал доступов к медкарте'} onClose={onClose} titleSize={30}>
-    <Text>Демо: документы, даты и подтверждения вымышлены. Настоящие документы и SMS здесь не оформляются.</Text>
+
     {phase === 'loading' && <Text>Загрузка…</Text>}
     {phase === 'error' && <><Text>Медицинские документы и журнал доступны родителю и участникам с открытым доступом.</Text><Button label="Повторить" onPress={reload} /></>}
     {phase === 'ready' && data && <>
@@ -27,7 +27,7 @@ export function Rights({ id, kind, onClose }: { id: string; kind: 'documents' | 
         <Text>Медицинские сведения защищены врачебной тайной. Близкие получают их с согласия родителя; доступ можно отозвать. Согласование цены не заменяет ИДС перед вмешательством.</Text>
         <Text>Можно запросить второе мнение и официальные копии документов. Полный договор и условия обработки данных выдаёт клиника.</Text>
       </> : <>
-        <Text>Кто и когда открывал медкарту в этом демо. Внутренние заметки и переписка в журнал не передаются.</Text>
+        <Text>Кто и когда открывал медкарту. Внутренние заметки и переписка в журнал не передаются.</Text>
         {data.rights.views.map((v, i) => <Text key={i}>{v.name} · {moment(v.at, tz)}</Text>)}
         {!data.rights.views.length && <Text>Открытий медкарты пока не было.</Text>}
       </>}

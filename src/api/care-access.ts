@@ -11,9 +11,9 @@ export function caregiverAccess(data: Data, user: Profile, id: string) {
 }
 export function careDay(date: string): CareDay {
   return { date, medicines: [
-    { id: 'morning', time: '08:00 · утро', name: 'Демо-препарат А', dose: '5 мг · 1 таблетка', done: false },
-    { id: 'day', time: '14:00 · день', name: 'Демо-препарат Б', dose: '10 мг · 1 таблетка', done: false },
-    { id: 'evening', time: '20:00 · вечер', name: 'Демо-препарат А', dose: '5 мг · 1 таблетка', done: false },
+    { id: 'morning', time: '08:00', name: 'Утренний приём', dose: 'По схеме врача · 1 табл.', done: false },
+    { id: 'day', time: '14:00', name: 'Дневной приём', dose: 'По схеме врача · 1 капс.', done: false },
+    { id: 'evening', time: '20:00', name: 'Вечерний приём', dose: 'По схеме врача · 1 табл.', done: false },
   ], readings: [], reports: [] };
 }
 export function ensureCareDay(data: Data, id: string) {

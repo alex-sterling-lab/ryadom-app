@@ -2,7 +2,7 @@ import { code, ids, opened, setup } from '../test-support';
 
 test('closed access hides status, plan, feed, decisions and answers, but keeps own question and contacts', async () => {
   const { api } = setup(); await api.demoSignIn('child');
-  const home = await api.getHome(ids.patient); expect(home.access_closed).toBe(true); expect(home.status).toBeNull(); expect(home.decisions).toEqual([]); expect(home.contacts.doctor_name).toBe('Демо Врач');
+  const home = await api.getHome(ids.patient); expect(home.access_closed).toBe(true); expect(home.status).toBeNull(); expect(home.decisions).toEqual([]); expect(home.contacts.doctor_name).toBe('Илья Орлов');
   expect((await api.getTasks(ids.patient, 'plan')).items).toEqual([]); expect((await api.getTasks(ids.patient, 'feed')).items).toEqual([]);
   const questions = (await api.getTasks(ids.patient, 'questions')).items; expect(questions).toHaveLength(1);
   expect((await api.getTask(questions[0].id)).messages).toEqual([]);

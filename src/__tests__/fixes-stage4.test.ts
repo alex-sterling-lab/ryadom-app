@@ -53,23 +53,23 @@ test('rescheduling never bypasses pending approval, completion or caregiver perm
 });
 
 test('legacy v7 future fixture time becomes yesterday without changing saved answers', async () => {
-  const now = Date.parse('2026-12-25T00:59:00+04:00');
+  const now = Date.parse('2026-12-24T00:59:00+04:00');
   jest.spyOn(Date, 'now').mockReturnValue(now);
   try {
     const { api, storage } = seeded(); await api.demoSignIn('child');
     const visit = (await api.getHome(ids.patient)).upcoming!;
     const data = JSON.parse((await storage.getItem(storageKey))!);
-    data.statuses[0].created_at = '2026-12-25T09:55:00+04:00';
+    data.statuses[0].created_at = '2026-12-24T09:55:00+04:00';
     data.tasks.find((t: { id: string }) => t.id === visit.id).answer = { choice: 'agree' };
     await storage.setItem(storageKey, JSON.stringify(data));
-    expect((await api.getHome(ids.patient)).status?.created_at).toBe('2026-12-24T05:55:00.000Z');
+    expect((await api.getHome(ids.patient)).status?.created_at).toBe('2026-12-23T05:55:00.000Z');
     expect((await api.getHome(ids.patient)).upcoming?.answer).toEqual({ choice: 'agree' });
   } finally { jest.restoreAllMocks(); }
 });
 
 test('demo status at 00:59 and 09:54 is yesterday, at 09:55 and later is today', () => {
   for (const hour of ['00:59', '09:54', '09:55', '18:00']) {
-    const now = Date.parse(`2026-12-25T${hour}:00+04:00`);
+    const now = Date.parse(`2026-12-24T${hour}:00+04:00`);
     const status = story(now).statuses[0];
     expect(Date.parse(status.created_at)).toBeLessThanOrEqual(now);
     expect(dayName(status.created_at, 'Europe/Samara', now)).toBe(hour < '09:55' ? 'вчера' : 'сегодня');
@@ -83,7 +83,7 @@ test('actual demo shows 58 assigned patients and populated deadline filters, iso
   for (const filter of ['overdue', 'today', 'waiting_family'] as const) {
     expect(tasks.filter(t => queueMatches(t, filter, patients)).length).toBeGreaterThan(0);
   }
-  const extra = patients.find(p => p.name === 'Учебный пациент 52')!;
+  const extra = patients.find(p => p.id === 'caseload-5')!;
   const card = await api.getCard(extra.id); expect(card.tasks.length).toBeGreaterThan(0);
   await api.demoSignIn('child'); expect((await api.me()).parents).toHaveLength(2);
   await expect(api.getHome(extra.id)).rejects.toEqual(code('forbidden'));

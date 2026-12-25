@@ -1,4 +1,6 @@
-import { ReactNode } from 'react';
+import { ReactNode, useRef } from 'react';
+import { ScrollContext } from '../tour/Anchor';
+import { useTour } from '../tour/store';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { t } from '../strings';
@@ -20,6 +22,9 @@ interface Props {
 export function Screen({ contentWidth = 560, phase, offline, onRetry, children, footer, top, background = colors.canvas, tabs, bottomColor, textSize = size.body }: Props) {
   const inset = useSafeAreaInsets();
   const bottom = tabs ? 0 : inset.bottom;
+  const scroll = useRef<ScrollView>(null); const tour = useTour();
+  // Место под карточку экскурсии, чтобы любой блок можно было прокрутить выше неё.
+  const guide = tour.step === null ? 0 : tour.height + 16;
   return (
     <View style={[styles.root, { backgroundColor: background }]}>
       <View style={{ height: inset.top, backgroundColor: offline ? colors.questionBg : background }} />
@@ -39,10 +44,10 @@ export function Screen({ contentWidth = 560, phase, offline, onRetry, children, 
         </View>
       )}
       {phase === 'ready' && (
-        <ScrollView style={styles.fill} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.grow}>
+        <ScrollContext.Provider value={scroll}><ScrollView ref={scroll} style={styles.fill} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.grow, guide > 0 && { paddingBottom: guide }]}>
           <View style={[styles.column, styles.grow, { maxWidth: contentWidth }]}>{children}</View>
           {!footer && bottom > 0 && <View style={{ height: bottom, backgroundColor: bottomColor }} />}
-        </ScrollView>
+        </ScrollView></ScrollContext.Provider>
       )}
       {phase === 'ready' && footer && <View style={[styles.footer, { paddingBottom: space.m + bottom }]}><View style={[styles.column, { maxWidth: contentWidth }]}>{footer}</View></View>}
     </View>

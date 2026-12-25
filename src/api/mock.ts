@@ -1,3 +1,4 @@
+import { upgradePitch } from './upgrade-pitch';
 import { onboarding } from './onboarding';
 import { preferences } from './preferences';
 import { upgradeCaseload } from '../fixtures/caseload';
@@ -30,7 +31,7 @@ export function createMock(storage: Storage = AsyncStorage, seed: () => Data = f
     const work = previous.catch(() => undefined).then(async () => {
       let data: Data;
       try { const raw = await storage.getItem(storageKey); data = raw ? JSON.parse(raw) as Data : seed(); } catch { return fail('network'); }
-      upgradeCare(data); upgradeCaseload(data);
+      upgradePitch(data); upgradeCare(data); upgradeCaseload(data);
       const user = actor(data, userId); const methods = { ...onboarding(data, user), ...preferences(data, user), ...operations(data, user), ...careActions(data, user), ...financeActions(data, user), ...rightsActions(data, user), ...serviceActions(data, user), ...supportActions(data, user), ...medicalActions(data, user), ...reads(data, user), ...actions(data, user), ...manage(data, user), ...familyActions(data, user) };
       const result = await (methods[method] as (...values: never[]) => Promise<unknown>)(...args as never[]);
       try { await storage.setItem(storageKey, JSON.stringify(data)); } catch { throw new ApiError('network'); }
@@ -49,7 +50,7 @@ export function createMock(storage: Storage = AsyncStorage, seed: () => Data = f
       if (!['regular', 'onboarding', 'hospital', 'heavy'].includes(scenario)) fail('invalid');
       const previous = locks.get(storage) || Promise.resolve();
       const work = previous.catch(() => undefined).then(async () => {
-        try { const raw = await storage.getItem(storageKey); const data: Data = raw ? JSON.parse(raw) : seed(); upgradeCare(data); upgradeCaseload(data); applyScenario(data, scenario); await storage.setItem(storageKey, JSON.stringify(data)); } catch { return fail('network'); }
+        try { const raw = await storage.getItem(storageKey); const data: Data = raw ? JSON.parse(raw) : seed(); upgradePitch(data); upgradeCare(data); upgradeCaseload(data); applyScenario(data, scenario); await storage.setItem(storageKey, JSON.stringify(data)); } catch { return fail('network'); }
       });
       locks.set(storage, work); return work;
     }, async demoSignIn(role: Role, profileId?: string) {

@@ -1,1 +1,1 @@
-export { StartScreen as default } from '../src/screens/Start';
+export { CoverScreen as default } from '../src/screens/Cover';

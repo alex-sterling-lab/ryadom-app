@@ -37,17 +37,17 @@ export function QueueScreen() {
   const visible = tasks.filter(t => queueMatches(t, filter, data?.people || [], clock)).sort((a, b) => (deadline(a) || '9999').localeCompare(deadline(b) || '9999'));
   const groups = [...new Set(visible.map(queueGroup))].map(title => ({ title, tasks: visible.filter(t => queueGroup(t) === title) }));
   return <Screen tabs phase={phase} offline={offline} onRetry={reload}>
-    <View style={{ padding: 20, gap: 12 }}><Brand staff /><Text>Марина Ветрова</Text>
+    <View style={{ padding: 20, gap: 8 }}><Brand staff /><Text size={13}>Марина Ветрова · {data?.people.length || 58} пациентов</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><Text heading font="title" size={32}>Очередь</Text>
-        {!!data?.people.length && <Button label="+ Задача" onPress={() => data.people.length === 1 ? create(data.people[0].id) : setPicking(true)} />}
+        {!!data?.people.length && <Button minHeight={40} textSize={13} label="+ Задача" onPress={() => data.people.length === 1 ? create(data.people[0].id) : setPicking(true)} />}
       </View>
-      {data && <><Field label="Поиск по пациенту, городу или задаче" value={query} onChangeText={setQuery} />
-        <Button kind="plain" label="Обновить сводку семье" onPress={() => setSummary(true)} />
-        <Button kind="plain" label={data.duty?.active ? 'Дежурство: диспетчерская 24/7' : 'Передать дежурство 24/7'} onPress={() => setDuty(true)} /></>}
+      {data && <><Field hideLabel label="Поиск" placeholder="Поиск по пациенту или городу" style={{ minHeight: 40, paddingVertical: 8 }} value={query} onChangeText={setQuery} />
+        <View style={{ flexDirection: 'row', gap: 8 }}><Button kind="plain" minHeight={40} textSize={13} style={{ flex: 1, paddingHorizontal: 6 }} label="Обновить сводку" onPress={() => setSummary(true)} />
+        <Button kind="plain" minHeight={40} textSize={13} style={{ flex: 1, paddingHorizontal: 6 }} label="Дежурство 24/7" onPress={() => setDuty(true)} /></View></>}
     </View>
     {!data && phase === 'ready' && <Block><Text>{staff.closed}</Text></Block>}
-    {data && <><Chips label="Фильтры очереди" items={filters.map(([v, title]) => [v, `${title} · ${tasks.filter(t => queueMatches(t, v, data.people, clock)).length}`])} value={filter} choose={setFilter} />
-      <View style={{ paddingHorizontal: 20, marginTop: 12 }}><Text size={13} color={colors.muted}>Пациентов: {data.people.length} · В очереди: {visible.length}</Text></View>
+    {data && <><Chips thin label="Фильтры очереди" items={filters.map(([v, title]) => [v, `${title} · ${tasks.filter(t => queueMatches(t, v, data.people, clock)).length}`])} value={filter} choose={setFilter} />
+      <View style={{ paddingHorizontal: 20, marginTop: 12 }}><Text size={13} color={colors.muted}>{data.people.length} пациентов под наблюдением · В очереди: {visible.length}</Text></View>
       {!visible.length && <Block><Text>По выбранным условиям задач нет.</Text></Block>}
       {groups.map(group => <Block key={group.title} title={group.title} gap>{group.tasks.map(task => <QueueTask key={task.id} task={task} patient={data.people.find(p => p.id === task.patient_id)} clock={clock} open={() => router.push(`/family/${task.patient_id}`)} />)}</Block>)}
       <Block title="Сделано сегодня" gap>{data.tasks.filter(task => task.state === 'done' && task.done_at && dayName(task.done_at, data.people.find(p => p.id === task.patient_id)?.tz || 'Europe/Samara') === 'сегодня').map(task => <QueueTask key={task.id} task={task} patient={data.people.find(p => p.id === task.patient_id)} clock={clock} done open={() => router.push(`/family/${task.patient_id}`)} />)}</Block>

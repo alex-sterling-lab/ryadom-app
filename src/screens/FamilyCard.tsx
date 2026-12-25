@@ -58,7 +58,7 @@ export function FamilyCardScreen({ id, create }: { id: Id; create?: boolean }) {
         <View style={{ flex: wide ? 1 : undefined, width: wide ? undefined : '100%' }}>
           <Block title={data.card.patient.name} gap><Text>Согласие на подключение: {data.card.patient.consent === 'pending' ? 'ожидается' : data.card.patient.consent === 'declined' ? 'отказ' : 'получено'}</Text><Text>{data.home.status?.text || 'Статус пока не указан'}</Text>
             <Text>Ведущий врач · Москва: {data.card.patient.doctor_name} · {phone(data.card.patient.doctor_phone)}</Text>
-            <Text>WhatsApp / Telegram: демо-синхронизация карточки и общего состояния. Внешние сообщения не отправляются.</Text>
+            <Text>Карточка и сводка синхронизированы для команды заботы.</Text>
             <Text>Куратор: {data.home.contacts.curator.name} · {phone(data.home.contacts.curator.phone)}</Text>
             {!data.home.access_closed && <CareProfile id={id} profile={data.home.care_profile} saved={reload} />}
             {!!data.home.contacts.local_doctor && <Text>{data.home.contacts.local_doctor.name} · {data.home.contacts.local_doctor.role}</Text>}

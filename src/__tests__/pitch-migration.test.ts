@@ -1,0 +1,21 @@
+import { createMock, storageKey } from '../api/mock';
+import { story } from '../fixtures/story';
+import { medicalSeed } from '../fixtures/medical';
+import { ids, setup } from '../test-support';
+test('saved v7 copy and medicines upgrade without changing access, answers or care marks', async () => {
+  const { storage } = setup(), data = story(); delete data.pitch_revision;
+  data.profiles[0].phone = '+7 (000) 000-00-01';
+  data.statuses[0].text = 'Нина Павловна гуляет днём и ждёт вашего звонка.';
+  const medical = medicalSeed(data.patients[0].doctor_name); data.medical = { [ids.patient]: medical }; medical.medicines[0].name = 'Демо-назначение';
+  const task = data.tasks.find(t => t.id === 'caseload-1-task')!;
+  task.state = 'done'; task.family_result = 'Результат сохранён';
+  const members = JSON.stringify(data.members), safety = JSON.stringify(data.support![ids.patient].safety);
+  await storage.setItem(storageKey, JSON.stringify(data));
+  const api = createMock(storage, story); await api.demoSignIn('child');
+  expect((await api.me()).profile.phone).toBe('+7 (999) 412-08-01');
+  expect((await api.getHome(ids.patient)).status?.text).toBe('Мама гуляет днём и ждёт вашего звонка.');
+  expect((await api.getMedical(ids.patient)).medicines[0]).toMatchObject({ name: 'Утренний приём', schedule: 'По схеме врача · 1 табл.' });
+  const after = JSON.parse((await storage.getItem(storageKey))!);
+  expect(JSON.stringify(after.members)).toBe(members); expect(JSON.stringify(after.support[ids.patient].safety)).toBe(safety);
+  expect(after.tasks.find((t: { id: string }) => t.id === task.id).family_result).toBe('Результат сохранён');
+});

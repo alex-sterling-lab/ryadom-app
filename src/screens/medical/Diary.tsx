@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ReadingChart } from './ReadingChart';
 import { api } from '../../api';
 import { Metric, Reading } from '../../contract/medical';
+import { Segments } from '../../ui/Segments';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Text } from '../../ui/Text';
@@ -18,7 +19,7 @@ export function Diary({ id, readings, parent, saved, tz }: { id: string; reading
   };
   return <>
     <Text heading size={24}>Дневник показателей</Text>
-    {metrics.map(([key, label]) => <Button key={key} kind="plain" minHeight={56} label={`${metric === key ? '✓ ' : ''}${label}`} onPress={() => { setMetric(key); setValue(''); setSecond(''); setMessage(''); }} />)}
+    <Segments label="Показатель" items={metrics.map(([key, label]) => [key, label])} value={metric} choose={key => { setMetric(key); setValue(''); setSecond(''); setMessage(''); }} />
     <Text size={18}>{unit} · Записи без оценки и медицинских выводов.</Text>
     {parent ? <><Field label={metric === 'pressure' ? 'Верхнее давление' : 'Значение'} value={value} onChangeText={setValue} keyboardType="decimal-pad" style={{ fontSize: 24, minHeight: 56 }} />
       {metric === 'pressure' && <Field label="Нижнее давление" value={second} onChangeText={setSecond} keyboardType="number-pad" style={{ fontSize: 24, minHeight: 56 }} />}

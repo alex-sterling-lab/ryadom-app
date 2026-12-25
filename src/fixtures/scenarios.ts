@@ -11,7 +11,7 @@ export function applyScenario(data: Data, scenario: DemoScenario) {
     if (scenario === 'onboarding') { data.launch ||= {}; if (!data.launch[p.id] || data.launch[p.id].approved_at) data.launch[p.id] = launchSeed(); }
     p.care_profile = scenario === 'heavy' ? 'heavy' : 'chronic';
     data.support ||= {}; const record = data.support[p.id] ||= supportSeed();
-    record.hospital = scenario === 'hospital' ? { active: true, location: 'Демо-стационар · Самара', update: 'Осмотр завершён, ожидаем план лечащего врача', companion: 'Местный терапевт Елена Павловна', updated_at: new Date().toISOString() } : { ...record.hospital, active: false };
+    record.hospital = scenario === 'hospital' ? { active: true, location: 'Стационар · Самара', update: 'Осмотр завершён, ожидаем план лечащего врача', companion: 'Местный терапевт Елена Павловна', updated_at: new Date().toISOString() } : { ...record.hospital, active: false };
     if (scenario === 'heavy' && p.profile_id && !record.caregiver.changed_at && !data.profiles.find(u => u.id === p.profile_id)?.deletion_requested_at) {
       record.caregiver = { ...record.caregiver, access_open: true, consented_by: p.profile_id || null, changed_at: new Date().toISOString() };
     }

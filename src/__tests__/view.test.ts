@@ -22,7 +22,7 @@ test.each([
 test('dates follow the parent time zone, not the phone', () => {
   expect(dayDiff('2026-12-22T21:00:00Z', tz, now)).toBe(0); // в Самаре уже 23-е, 1:00
   expect(dayName('2026-12-22T10:00:00Z', tz, now)).toBe('вчера');
-  expect(moment('2026-12-25T06:00:00Z', tz, now)).toBe('в пятницу, 25\u00A0декабря, в\u00A010:00');
+  expect(moment('2026-12-26T06:00:00Z', tz, now)).toBe('в субботу, 26\u00A0декабря, в\u00A010:00');
   expect([1, 2, 5, 11, 21].map(n => plural(n, 'день', 'дня', 'дней'))).toEqual(['1\u00A0день', '2\u00A0дня', '5\u00A0дней', '11\u00A0дней', '21\u00A0день']);
   expect(rubles(12500)).toBe('12\u00A0500\u00A0₽');
 });

@@ -13,18 +13,19 @@ test('five launch steps are shared, persist across sessions and finish in regula
   await api.updateLaunch(ids.patient, { type: 'slot', value: v.slots[0] });
   await api.updateLaunch(ids.patient, { type: 'card', value: 'telegram' });
   await Promise.all([api.updateLaunch(ids.patient, { type: 'photos' }), api.updateLaunch(ids.patient, { type: 'archives' })]);
-  await api.updateLaunch(ids.patient, { type: 'exam', value: v.exam_slots[0] });
+  await expect(api.updateLaunch(ids.patient, { type: 'exam', value: v.exam_slots[0] })).rejects.toEqual(code('conflict'));
   await expect(api.updateLaunch(ids.patient, { type: 'consent' })).rejects.toEqual(code('forbidden'));
   const next = createMock(storage, story); await next.demoSignIn('parent');
   expect((await next.getHome(ids.patient)).shared_doctor_card).toContain('Илья Орлов');
   await next.updateLaunch(ids.patient, { type: 'consent' });
+  await next.updateLaunch(ids.patient, { type: 'exam', value: v.exam_slots[0] });
   expect((await next.getRights(ids.patient)).documents.some(d => d.id === 'launch-consent')).toBe(true);
   await next.demoSignIn('curator'); expect(launchDone((await next.getLaunch(ids.patient))!)).toEqual([true, true, true, true, false]);
   await next.demoSignIn('child'); await next.updateLaunch(ids.patient, { type: 'approve' });
   expect(await next.getDemoScenario()).toBe('regular'); expect((await next.getHome(ids.patient)).status?.text).toContain('План заботы согласован');
   await expect(next.updateLaunch(ids.patient, { type: 'approve' })).rejects.toEqual(code('conflict'));
   await next.resetDemo(); await next.demoSignIn('child'); expect(await next.getLaunch(ids.patient)).toBeNull();
-  await next.setDemoScenario('onboarding'); expect(launchDone((await next.getLaunch(ids.patient))!)).toEqual([false, false, false, false, false]);
+  await next.setDemoScenario('onboarding'); expect(launchDone((await next.getLaunch(ids.patient))!)).toEqual([true, false, false, false, false]);
 });
 test('launch validates slots, patient permissions, consent revocation and isolates other parents', async () => {
   const { api, storage } = seeded(); await api.setDemoScenario('onboarding'); await api.demoSignIn('child');

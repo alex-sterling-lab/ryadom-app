@@ -1,4 +1,6 @@
 import { useCallback, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { colors } from '../../theme';
 import { api, getDemoScenario } from '../../api';
 import { LaunchAction, launchDone } from '../../contract/onboarding';
 import { useLoad } from '../../useLoad';
@@ -22,10 +24,15 @@ export function LaunchTracker({ id, tz, saved }: { id: string; tz: string; saved
   };
   if (phase === 'error') return <Block><Text>Не удалось загрузить запуск заботы.</Text><Button label="Повторить запуск" onPress={reload} /></Block>;
   if (!data?.value || data.value.approved_at) return null;
-  const done = launchDone(data.value);
+  const done = launchDone(data.value); const active = done.findIndex(value => !value);
   return <><Block title="Первые 14 дней" gap><Text heading font="title" size={30}>Запускаем заботу</Text>
-    <Text accessibilityLiveRegion="polite">Пройдено {done.filter(Boolean).length} из 5 шагов</Text>
-    {launchTitles.map((title, i) => <Button key={title} kind="plain" label={`${i + 1}. ${title}${done[i] ? ' · Выполнено' : ''}`} onPress={() => { setError(''); setStep(i); }} />)}
+    <Text size={13} color={colors.muted} accessibilityLiveRegion="polite">{Math.min(done.filter(Boolean).length + 1, 5)} из 5 шагов</Text>
+    <View style={{ height: 3, borderRadius: 2, backgroundColor: colors.soft }}><View style={{ height: 3, borderRadius: 2, width: `${Math.min(done.filter(Boolean).length + 1, 5) * 20}%`, backgroundColor: colors.ok }} /></View>
+    {launchTitles.map((title, i) => <Pressable key={title} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${title}${done[i] ? ' · Готово' : ''}`} accessibilityState={{ disabled: i > active && active !== -1 }} disabled={i > active && active !== -1} onPress={() => { setError(''); setStep(i); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 6, borderTopWidth: i ? 1 : 0, borderColor: colors.line, backgroundColor: i === active ? colors.soft : colors.paper }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }}><Text size={13} color={done[i] ? colors.ok : colors.muted}>{done[i] ? '✓' : i + 1}</Text></View>
+      <Text size={14} color={done[i] ? colors.muted : colors.text} style={{ flex: 1 }}>{title}</Text>
+      {done[i] ? <Text size={12} color={colors.muted}>Готово</Text> : i === active && <Text size={12} color={colors.paper} style={{ backgroundColor: colors.brand, padding: 8, borderRadius: 12 }}>Открыть</Text>}
+    </Pressable>)}
   </Block>
     {step !== null && <Sheet title={launchTitles[step]} onClose={() => { if (!busy) setStep(null); }}>
       <Step step={step} value={data.value} tz={tz} parent={data.parent} busy={busy} act={act} />

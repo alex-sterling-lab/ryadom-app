@@ -16,7 +16,7 @@ export function Reschedule({ task, tz, saved, close }: { task: Task; tz: string;
     catch { setError('Не удалось перенести визит. Закройте окно и обновите расписание.'); } finally { setBusy(false); }
   };
   return <Sheet title="Перенести визит" onClose={close}>
-    <Text>{task.title}</Text><Text>Выберите новое окно. Демо-расписание обновится для семьи, родителя и куратора.</Text>
+    <Text>{task.title}</Text><Text>Выберите новое окно. Расписание обновится для семьи, родителя и куратора.</Text>
     {phase === 'loading' && <Text>Загружаем окна…</Text>}
     {phase === 'error' && <Button kind="plain" label="Повторить загрузку окон" onPress={reload} />}
     {!!error && <Text accessibilityRole="alert">{error}</Text>}

@@ -23,7 +23,7 @@ export function Support({ id, section }: { id: string; section: string }) {
   const tz = data?.me.parents.find(p => p.id === id)?.tz || 'Europe/Samara';
   return <>
     <Text heading font="title" size={28}>{section}</Text>
-    <Text size={18}>Демо-сценарий: сроки и цели вымышлены, не являются медицинскими назначениями.</Text>
+
     {phase === 'loading' && <Text size={18}>Загрузка…</Text>}
     {phase === 'error' && <><Text size={18}>Раздел недоступен. Проверьте согласие и доступ.</Text><Button label="Повторить загрузку раздела" minHeight={56} onPress={reload} /></>}
     {phase === 'ready' && record && <>

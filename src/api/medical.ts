@@ -27,7 +27,7 @@ export function medicalActions(data: Data, user: Profile): MedicalApi {
       if (old) return old;
       const p = patient(data, id, user);
       const task: Task = { id: uuid(), patient_id: id, medical_request: kind, kind: 'other', title: medicalRequests[kind],
-        why: kind.startsWith('photo') ? 'Демо-фото из готового примера; передать личному врачу. Не является медицинским заключением.' : 'Куратор уточнит вопрос и организует обсуждение с врачом. Условия требуют согласования.',
+        why: kind.startsWith('photo') ? 'Фото выписки; передать личному врачу. Не является медицинским заключением.' : 'Куратор уточнит вопрос и организует обсуждение с врачом. Условия требуют согласования.',
         state: 'new', due_at: null, reply_by: null, assignee_id: p.curator_id, author_id: user.id, family_visible: true, family_result: null, price_rub: null, options: kind.startsWith('photo') ? { attachment: kind, demo: true } : null, answer: null, done_at: null };
       data.tasks.push(task); audit(data, user, id, 'request_medical', task.id); return task;
     },

@@ -3,7 +3,7 @@ export const caregiverId = '13000000-0000-4000-8000-000000000001';
 export function supportSeed(): SupportRecord {
   const at = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
   return {
-    surgery: { title: 'Демо-подготовка к плановой операции', at: at(7), steps: [
+    surgery: { title: 'Подготовка к плановой операции', at: at(7), steps: [
       { id: 'documents', title: 'Собрать выписки для обсуждения с врачом', due_at: at(1), done: false },
       { id: 'plan', title: 'Уточнить у врача индивидуальный план подготовки', due_at: at(3), done: false },
       { id: 'route', title: 'Согласовать дорогу и сопровождение', due_at: at(5), done: false },

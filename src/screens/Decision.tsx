@@ -1,3 +1,4 @@
+import { colors } from '../theme';
 import { Payment } from './service/Payment';
 import { useCallback, useState } from 'react';
 import { api } from '../api';
@@ -18,6 +19,7 @@ import { taskData } from './family/data';
 import { haptic } from '../ui/haptic';
 import { answerDetails, makeAnswer } from './family/decision';
 
+const massage = '11000000-0000-4000-8000-000000000008';
 /** ТЗ §9.5: api.getTask, api.answerDecision, api.getAccess. */
 export function DecisionScreen({ id }: { id: Id }) {
   const load = useCallback(async () => { const data = await taskData(id).catch(error => { if (error instanceof ApiError && error.code === 'access_closed') return null; throw error; }); if (!data) return null; const members = data.patient ? await api.getAccess(data.patient.id) : []; return { ...data, members }; }, [id]);
@@ -40,6 +42,7 @@ export function DecisionScreen({ id }: { id: Id }) {
     {data && task && (data.home?.access_closed ? <Payment id={id} /> : <>
       <Block title={task.title} gap><Text>{task.why || f.unknown}</Text>{!!task.cost_detail && <Text>{task.cost_detail}</Text>}
         {task.kind === 'money' && <Text font="strong" size={26}>{task.price_rub === null ? f.noPrice : rubles(task.price_rub)}</Text>}
+        {task.id === massage && <Text size={14} color={colors.ok}>Партнёрская скидка −15% уже учтена в цене.</Text>}
         {!!task.reply_by && <Text font="strong" size={20}>{`Ответить до ${date(task.reply_by, tz)}`}</Text>}
       </Block>
       {task.answer !== null ? <Block fill="soft" title={f.answered} gap>{details ? <>

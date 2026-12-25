@@ -22,7 +22,7 @@ export function Payment({ id }: { id: string }) {
     {phase === 'ready' && data && <>
       <Text>{data.title} · {rubles(data.amount_rub)}</Text>
       <Text>Медицинские подробности скрыты по решению родителя.</Text>
-      <Text>Это согласие с ценой, а не медицинское согласие. В демо деньги не списываются.</Text>
+      <Text>Это согласие с ценой, а не медицинское согласие. </Text>
       {data.decision ? <><Text>{data.decision.choice === 'agree' ? 'Оплата согласована' : 'Отказ записан'}</Text>
         <Text>{data.decision.actor_name} · {moment(data.decision.at, 'Europe/Samara')}</Text></> : data.state === 'waiting_family' && <>
         {reject ? <><Field label="Почему вы не согласны" value={comment} onChangeText={setComment} maxLength={2000} multiline />

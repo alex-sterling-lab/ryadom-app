@@ -28,8 +28,8 @@ test('portrait load failure falls back to initials; another source can load agai
 });
 
 test('numbers stay with units, amounts and dates without changing wording', () => {
-  expect(numberText('5 сеансов · 12 500 ₽ · 50\u202f000 ₽ · 25 декабря · 68 уд/мин')).toBe('5\u00a0сеансов · 12\u00a0500\u00a0₽ · 50\u00a0000\u00a0₽ · 25\u00a0декабря · 68\u00a0уд/мин');
-  expect(numberText('Завтра в 10:00 · 9:00–21:00')).toBe('Завтра в 10:00 · 9:00–21:00');
+  expect(numberText('5 сеансов · 12 500 ₽ · 50\u202f000 ₽ · 25 декабря · 68 уд/мин')).toBe('5\u00a0сеансов\u00a0· 12\u00a0500\u00a0₽\u00a0· 50\u00a0000\u00a0₽\u00a0· 25\u00a0декабря\u00a0· 68\u00a0уд/мин');
+  expect(numberText('Завтра в 10:00 · 9:00–21:00')).toBe('Завтра в 10:00\u00a0· 9:00–21:00');
 });
 
 test('haptic skips web, works on native and absorbs unsupported-device errors', async () => {
@@ -49,7 +49,7 @@ test('monthly report shows all three cards, actual results and upcoming work; cl
   const cancelled = { ...tasks[0], title: 'Отменённое дело', state: 'cancelled' as const };
   await act(async () => { tree = create(<Report completed={completed} upcoming={[cancelled]} tz="Europe/Samara" onClose={onClose} />); });
   const words = () => tree.root.findAllByType(Text).map(t => t.props.children);
-  expect(words()).toEqual(expect.arrayContaining(['Что сделано', 'Результаты', 'Что дальше', 'Ближайших дел пока нет.']));
+  expect(words()).toEqual(expect.arrayContaining(['Сделано командой', 'Динамика простыми словами', expect.stringMatching(/^План на /), 'Ближайших дел пока нет.']));
   expect(words()).toContain(completed.find(t => t.family_result)!.family_result);
   expect(JSON.stringify(tree.toJSON())).not.toContain('Отменённое дело');
   await act(async () => tree.root.findAllByType(Button).find(b => b.props.label === 'Закрыть отчёт')!.props.onPress()); expect(onClose).toHaveBeenCalledTimes(1);

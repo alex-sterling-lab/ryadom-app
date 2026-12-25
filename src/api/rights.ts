@@ -17,7 +17,7 @@ export function rightsActions(data: Data, user: Profile): Pick<FinanceApi, 'getR
       const views = data.audit_log.filter(a => a.patient_id === id && ['get_medical', 'get_card'].includes(a.action))
         .map(a => ({ name: data.profiles.find(p => p.id === a.actor_id)?.name || 'Участник команды', at: a.at })).reverse();
       const launch = data.launch?.[id];
-      const allDocuments = launch?.consent_at ? [...documents, { id: 'launch-consent', title: 'Базовое согласие на сопровождение (демо)', signed_at: launch.consent_at, confirmation: 'Подтверждено родителем в демо' }] : documents;
+      const allDocuments = launch?.consent_at ? [...documents, { id: 'launch-consent', title: 'Базовое согласие на сопровождение', signed_at: launch.consent_at, confirmation: 'Подтверждено родителем' }] : documents;
       return { documents: allDocuments, views, copies: copies(id) };
     },
     async requestCopies(id) {

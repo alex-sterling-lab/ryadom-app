@@ -8,10 +8,10 @@ const seeded = async () => {
   await api.demoSignIn('parent'); await api.setCaregiverAccess(ids.patient, true);
   const sitter = createMock(storage, story); await sitter.demoSignIn('child', caregiverId); return { api, sitter, storage };
 };
-test('caregiver day: precise demo doses, one-tap marks, readings, shift/photo and shared queue', async () => {
+test('caregiver day: physician-schedule labels, one-tap marks, readings, shift/photo and shared queue', async () => {
   const { api, sitter, storage } = await seeded();
   expect((await sitter.getCaregiverView(ids.patient)).day.medicines.map(m => [m.time, m.dose])).toEqual([
-    ['08:00 · утро', '5 мг · 1 таблетка'], ['14:00 · день', '10 мг · 1 таблетка'], ['20:00 · вечер', '5 мг · 1 таблетка'],
+    ['08:00', 'По схеме врача · 1 табл.'], ['14:00', 'По схеме врача · 1 капс.'], ['20:00', 'По схеме врача · 1 табл.'],
   ]);
   await sitter.setCareMedicine(ids.patient, 'morning', true);
   await sitter.addCareReading(ids.patient, 'pressure', 120, 80);
@@ -58,13 +58,13 @@ test('invalid input, revocation and deletion block all caregiver mutations witho
   await expect(sitter.setCareMedicine(ids.patient, 'day', true)).rejects.toEqual(code('access_closed'));
 });
 test('new local day clears medication marks and readings, retains archived shift task', async () => {
-  jest.useFakeTimers(); jest.setSystemTime(new Date('2026-12-25T19:59:00Z'));
+  jest.useFakeTimers(); jest.setSystemTime(new Date('2026-12-26T19:59:00Z'));
   try {
     const { api, sitter } = await seeded(); await sitter.setCareMedicine(ids.patient, 'morning', true);
     const report = await sitter.sendShiftReport(ids.patient, 'Вечерняя смена', null, 'yesterday');
-    jest.setSystemTime(new Date('2026-12-25T20:01:00Z'));
+    jest.setSystemTime(new Date('2026-12-26T20:01:00Z'));
     const day = (await sitter.getCaregiverView(ids.patient)).day;
-    expect(day.date).toBe('2026-12-26'); expect(day.medicines.some(m => m.done)).toBe(false); expect(day.reports).toEqual([]);
+    expect(day.date).toBe('2026-12-27'); expect(day.medicines.some(m => m.done)).toBe(false); expect(day.reports).toEqual([]);
     await api.demoSignIn('curator'); expect((await api.getTask(report.id)).task.family_result).toBe('Вечерняя смена');
   } finally { jest.useRealTimers(); }
 });
