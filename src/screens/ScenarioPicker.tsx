@@ -9,7 +9,7 @@ const scenarios: [DemoScenario, string][] = [['regular', 'Регулярная �
 export function ScenarioPicker({ busy, choose, version }: { busy: boolean; choose: (value: DemoScenario) => Promise<void>; version: number }) {
   const { data, phase, reload } = useLoad(useCallback(async () => ({ value: await getDemoScenario(), version }), [version]));
   return <View style={{ marginTop: 20 }}>
-    <Chips thin label="Сценарий" items={scenarios} value={data?.value || null} disabled={busy || phase !== 'ready'} choose={value => { void choose(value).then(reload); }} />
+    <Chips thin wrap label="Сценарий" items={scenarios} value={data?.value || null} disabled={busy || phase !== 'ready'} choose={value => { void choose(value).then(reload); }} />
     {phase === 'error' && <Button kind="plain" label="Повторить загрузку сценариев" onPress={reload} />}
   </View>;
 }

@@ -10,6 +10,7 @@ import { Row } from '../../ui/Row';
 import { Sheet } from '../../ui/Sheet';
 import { Text } from '../../ui/Text';
 import { FamilyCalculator } from './FamilyCalculator';
+const partnerBasis: Record<string, string> = { 'Октябрь': 'МРТ: 11 200 ₽ вместо 14 000 ₽', 'Ноябрь': 'УЗИ и кардиограмма: 5 400 ₽ вместо 8 200 ₽', 'Декабрь': 'анализы крови: 6 200 ₽ вместо 9 000 ₽' };
 export function Finance({ id, onClose }: { id: string; onClose: () => void }) {
   const router = useRouter();
   const { data, phase, reload } = useLoad(useCallback(async () => ({ value: await api.getFinance(id), me: await api.me(), members: await api.getAccess(id) }), [id]));
@@ -41,10 +42,11 @@ export function Finance({ id, onClose }: { id: string; onClose: () => void }) {
       {payer && <Button kind="plain" label="Управлять подпиской" onPress={() => setConfirm(v.subscription === 'care' ? 'urgent' : 'care')} />}
       <Text font="strong" color={colors.ok}>{`Сэкономлено за счёт партнёрских скидок клиник: ${rubles(v.discounts.reduce((sum, d) => sum + d.rub, 0))} за ${plural(v.discounts.length, 'месяц', 'месяца', 'месяцев')}`}</Text>
 
-      {v.discounts.map(d => <Text key={d.month}>{d.month} · {rubles(d.rub)}</Text>)}
+      <Text size={14} color={colors.muted}>Это анализы и обследования, оплаченные напрямую клиникам. В допуслуги и расходы по договору они не входят.</Text>
+      {v.discounts.map(d => <Text key={d.month}>{d.month} · {partnerBasis[d.month] || 'услуга партнёрской клиники'} · скидка {rubles(d.rub)}</Text>)}
       <FamilyCalculator id={id} value={v} payer={!!payer} onSaved={reload} />
       <Text heading font="title" size={26}>Согласования оплаты</Text>
-      {v.payments.map(p => <Row key={p.id} title={`${p.title} · ${rubles(p.amount_rub)}`} meta={p.decision ? p.decision.choice === 'agree' ? 'Согласовано' : 'Отказ записан' : 'Ждёт решения'} onPress={() => { onClose(); router.push(`/decision/${p.id}`); }} />)}
+      {v.payments.map(p => <Row key={p.id} title={`${p.title} · ${rubles(p.amount_rub)}`} meta={p.decision ? p.decision.choice === 'agree' ? 'Согласовано' : 'Отказ записан' : 'Ждёт решения'} onPress={() => { onClose(); router.push(`/decision?id=${p.id}`); }} />)}
       {!v.payments.length && <Text>Согласований оплаты пока нет.</Text>}
       <Text heading font="title" size={26}>Расходы по договору</Text>
       {v.expenses.map(e => <Text key={e.id}>{date(e.date + 'T12:00:00Z', 'UTC')} · {e.title} · {rubles(e.rub)}</Text>)}

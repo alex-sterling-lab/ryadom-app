@@ -5,10 +5,12 @@ import { getTour, useTour } from './store';
 export const ScrollContext = createContext<RefObject<ScrollView | null> | null>(null);
 /** Прокручивает экран к блоку, о котором сейчас рассказывает экскурсия. */
 export function TourAnchor({ step, children }: { step: number; children: ReactNode }) {
-  const scroll = useContext(ScrollContext); const tour = useTour(); const y = useRef<number | null>(null);
+  const scroll = useContext(ScrollContext); const tour = useTour(); const y = useRef<number | null>(null); const node = useRef<View>(null);
   const move = useCallback(() => {
-    if (getTour().step === step && y.current !== null) scroll?.current?.scrollTo({ y: y.current, animated: true });
+    const top = (node.current as unknown as { offsetTop?: number } | null)?.offsetTop ?? y.current;
+    if (getTour().step === step && top !== null) scroll?.current?.scrollTo({ y: top, animated: true });
   }, [scroll, step]);
-  useEffect(() => { const timer = setTimeout(move, 350); return () => clearTimeout(timer); }, [move, tour.step]);
-  return <View onLayout={e => { y.current = e.nativeEvent.layout.y; move(); }}>{children}</View>;
+  useEffect(() => { const timers = [350, 1000].map(ms => setTimeout(move, ms)); return () => timers.forEach(clearTimeout); }, [move, tour.step, tour.collapsed]);
+  // В вебе берём положение из DOM: блоки выше догружаются позже и сдвигают якорь без события layout.
+  return <View ref={node} onLayout={e => { y.current = e.nativeEvent.layout.y; move(); }}>{children}</View>;
 }

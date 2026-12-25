@@ -7,11 +7,11 @@ test('SLA prioritizes response deadline, handles overdue, days, no deadline and 
   const data = story(); const task = data.tasks.find(t => t.kind === 'money')!;
   const now = Date.parse('2026-12-24T19:30:00Z');
   const pending = { ...task, due_at: '2027-01-01T10:00:00Z', reply_by: '2026-12-24T20:00:00Z' };
-  expect(deadline(pending)).toBe(pending.reply_by); expect(sla(pending, now)).toBe('SLA: осталось 30 мин');
+  expect(deadline(pending)).toBe(pending.reply_by); expect(sla(pending, now)).toBe('До срока 30 мин');
   expect(queueMatches(pending, 'today', data.patients, now)).toBe(false); // Самара: 26 декабря против 25-го
-  expect(sla({ ...pending, reply_by: '2026-12-24T19:00:00Z' }, now)).toBe('SLA: просрочено на 30 мин');
-  expect(sla({ ...pending, reply_by: '2026-12-24T19:29:30Z' }, now)).toBe('SLA: просрочено на 1 мин');
-  expect(sla({ ...pending, reply_by: '2026-12-26T19:30:00Z' }, now)).toBe('SLA: осталось 2 дн 0 ч');
+  expect(sla({ ...pending, reply_by: '2026-12-24T19:00:00Z' }, now)).toBe('Просрочено на 30 мин');
+  expect(sla({ ...pending, reply_by: '2026-12-24T19:29:30Z' }, now)).toBe('Просрочено на 1 мин');
+  expect(sla({ ...pending, reply_by: '2026-12-26T19:30:00Z' }, now)).toBe('До срока 2 дн 0 ч');
   expect(sla({ ...pending, reply_by: null, due_at: null }, now)).toBe('Срок не задан');
   expect(activeTask(data.tasks.find(t => t.question?.status === 'answered')!)).toBe(false);
   expect(activeTask({ ...pending, state: 'cancelled' })).toBe(false);

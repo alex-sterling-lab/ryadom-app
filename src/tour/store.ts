@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export interface Tour { step: number | null; final: boolean; collapsed: boolean; height: number; report: boolean }
-const idle: Tour = { step: null, final: false, collapsed: false, height: 0, report: false };
+export interface Tour { step: number | null; final: boolean; collapsed: boolean; height: number }
+const idle: Tour = { step: null, final: false, collapsed: false, height: 0 };
 let state = idle;
 const listeners = new Set<() => void>();
 export const getTour = () => state;

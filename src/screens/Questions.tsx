@@ -40,7 +40,7 @@ function QuestionsBody() {
         <Button label={failed ? f.retry : f.send} disabled={!text.trim() || busy} onPress={send} /></Block>
       {data.tasks.map(task => { const q = questionView(task, data.patient!.tz); return <Block key={task.id} gap>
         {!data.home?.access_closed && <Badge pending={!q.answered}>{q.badge}</Badge>}
-        <Row first title={task.title} meta={data.home?.access_closed ? 'Ответы скрыты по решению родителя' : q.meta} onPress={() => router.push(`/question/${task.id}`)} />
+        <Row first title={task.title} meta={data.home?.access_closed ? 'Ответы скрыты по решению родителя' : q.meta} onPress={() => router.push(`/question?id=${task.id}`)} />
         {!!q.preview && !data.home?.access_closed && <Text numberOfLines={2} size={14} color={colors.muted}>{q.preview}</Text>}
       </Block>; })}
       {!data.tasks.length && <Block><Text>{f.emptyQuestions}</Text></Block>}

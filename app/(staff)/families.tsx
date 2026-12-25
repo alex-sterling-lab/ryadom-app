@@ -14,6 +14,6 @@ export default function Families() {
   return <Screen tabs phase={phase} offline={offline} onRetry={reload}><TopBar staff title="Семьи" />{data?.parents.map(p => <Block key={p.id} gap>
     <Text font="strong">{p.name} · {p.city}</Text><Text size={13}>Личный врач · {p.doctor_name}</Text>
     {p.consent === 'accepted' && <CareProfile id={p.id} profile={p.care_profile} saved={reload} />}
-    <Button kind="plain" minHeight={40} textSize={13} label="Открыть сводку" onPress={() => router.push(`/family/${p.id}`)} />
+    <Button kind="plain" minHeight={44} textSize={13} label="Открыть сводку" onPress={() => router.push(`/family?id=${p.id}`)} />
   </Block>)}</Screen>;
 }

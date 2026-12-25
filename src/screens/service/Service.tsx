@@ -66,7 +66,7 @@ export function Service({ id, onClose }: { id: string; onClose: () => void }) {
       {!!note && <Text size={18} accessibilityLiveRegion="polite">{note}</Text>}
       {!!section && <Text heading size={22}>Заявки и ответы куратора</Text>}
       {!!section && data.record.requests.filter(t => !parent || (section === sections[3] ? t.service_request === 'replacement' : t.service_request === 'watch')).map(t => <Text key={t.id} size={18}>{t.title} · {t.state === 'waiting_family' ? 'Ждёт плательщика' : t.state === 'done' ? 'Обработано' : t.state === 'cancelled' ? 'Отменено' : 'В работе'}{t.family_result ? ` · ${t.family_result}` : ''}</Text>)}
-      {!!section && payer && data.record.requests.filter(t => t.state === 'waiting_family').map(t => <Button key={t.id} label={`Согласовать: ${t.title}`} minHeight={56} onPress={() => { onClose(); router.push(`/decision/${t.id}`); }} />)}
+      {!!section && payer && data.record.requests.filter(t => t.state === 'waiting_family').map(t => <Button key={t.id} label={`Согласовать: ${t.title}`} minHeight={56} onPress={() => { onClose(); router.push(`/decision?id=${t.id}`); }} />)}
     </>}
   </Sheet>;
 }

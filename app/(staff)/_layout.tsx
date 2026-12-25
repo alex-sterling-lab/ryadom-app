@@ -9,6 +9,6 @@ export default function Layout() {
   return <Gate of="curator"><Tabs tabBar={props => <AppTabBar {...props} staff />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.canvas }, tabBarStyle: { height: 'auto', minHeight: 60 + bottom, backgroundColor: colors.tab, borderTopColor: colors.line } }}>
     <Tabs.Screen name="queue" options={{ title: 'Очередь', tabBarButton: props => <TabButton {...props} label="Очередь" icon="calendar" /> }} />
     <Tabs.Screen name="families" options={{ title: 'Семьи', tabBarButton: props => <TabButton {...props} label="Семьи" icon="person" /> }} />
-    <Tabs.Screen name="family/[id]" options={{ href: null }} />
+    <Tabs.Screen name="family" options={{ href: null }} />
   </Tabs></Gate>;
 }

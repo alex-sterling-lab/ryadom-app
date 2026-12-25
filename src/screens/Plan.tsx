@@ -2,7 +2,7 @@ import { CareFocus } from './home/CareFocus';
 import { Medical } from './medical/Medical';
 import { usePatientSelection } from '../family-selection';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { ParentPicker } from '../ui/ParentPicker';
 import { api } from '../api';
@@ -23,7 +23,6 @@ import { familyData } from './family/data';
 import { inCurrentMonth, monthIn, planGroups, taskBadge } from './family/plan';
 import { Report } from './family/Report';
 import { TourAnchor } from '../tour/Anchor';
-import { setTour, useTour } from '../tour/store';
 export function PlanScreen() {
   const selected = usePatientSelection(); return <PlanBody key={selected} />;
 }
@@ -35,15 +34,13 @@ function PlanBody() {
     const summary = base.patient && !base.home?.access_closed ? await api.getCareSummary(base.patient.id) : { completed: [], risks: [] };
     return { ...base, ...summary, readings: base.patient && !base.home?.access_closed ? (await api.getMedical(base.patient.id)).readings : [] };
   }, []));
-  const tour = useTour();
-  useEffect(() => { if (tour.report && data) { setReport(true); setTour({ report: false }); } }, [tour.report, data]);
   const [picked, setPicked] = useState<Task | null>(null); const [report, setReport] = useState(false);
   const tz = data?.patient?.tz || 'Europe/Samara';
   const groups = planGroups(data?.tasks || [], tz);
   const completed = data?.completed.filter(t => inCurrentMonth(t, tz)) || [];
   const nextAt = groups[1][0]?.target_at || groups[1][0]?.due_at;
   const nextLabel = nextAt ? new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: tz }).format(new Date(nextAt)) : 'Дальше';
-  const open = (task: Task) => task.state === 'waiting_family' ? router.push(`/decision/${task.id}`) : setPicked(task);
+  const open = (task: Task) => task.state === 'waiting_family' ? router.push(`/decision?id=${task.id}`) : setPicked(task);
   return <Screen tabs phase={phase} offline={offline} onRetry={reload}>
     <TopBar title="План заботы" />
     {data && <ParentPicker parents={data.me.parents} />}

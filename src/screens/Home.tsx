@@ -26,6 +26,7 @@ import { HospitalNotice } from './support/HospitalNotice';
 import { Reschedule } from './home/Reschedule';
 import { Task } from '../contract/types';
 import { railDay } from '../dates';
+import { TourAnchor } from '../tour/Anchor';
 export function HomeScreen({ preview }: { preview: Preview }) {
   const selected = usePatientSelection(); return <HomeBody key={selected} preview={preview} />;
 }
@@ -47,15 +48,15 @@ function HomeBody({ preview }: { preview: Preview }) {
   return <Screen tabs phase={preview === 'loading' || preview === 'error' ? preview : phase} offline={offline || preview === 'offline'} onRetry={reload}>
     {data && <><Head patient={data.patient} /><ParentPicker parents={data.parents} clock /><Invitation patient={data.patient} onSaved={reload} />
       {data.home.access_closed ? <Block><Letter mark={t.closed(data.patient.relation_label)} text={t.closedHint} /></Block> : <>
-        {data.scenario === 'onboarding' ? <LaunchTracker id={data.patient.id} tz={data.patient.tz} saved={reload} /> : data.home.hospital?.active ? <HospitalNotice value={data.home.hospital} tz={data.patient.tz} /> : <Summary home={data.home} patient={data.patient} />}
-        {data.scenario !== 'onboarding' && <><Ask tasks={data.home.decisions} tz={data.patient.tz} onOpen={task => router.push(`/decision/${task.id}`)} />
+        <TourAnchor step={0}>{data.scenario === 'onboarding' ? <LaunchTracker id={data.patient.id} tz={data.patient.tz} saved={reload} /> : data.home.hospital?.active ? <HospitalNotice value={data.home.hospital} tz={data.patient.tz} /> : <Summary home={data.home} patient={data.patient} />}</TourAnchor>
+        {data.scenario !== 'onboarding' && <><Ask tasks={data.home.decisions} tz={data.patient.tz} onOpen={task => router.push(`/decision?id=${task.id}`)} />
         {urgent && <Urgent compact />}
         <View style={{ marginTop: 24, paddingHorizontal: 20 }}><SectionTitle>Дни с визитами</SectionTitle></View>
         <Rail days={days} active={day?.key || days.find(d => d.when === 'today')!.key} onPick={d => setPicked(d.key)} />
         {day && <Block title={day.name}><DayLetter day={day} reschedule={() => setRescheduling(day.visit || null)} /></Block>}</>}
       </>}
-      <BillingList items={data.home.payments || []} onOpen={id => router.push(`/decision/${id}`)} />
-      <MyQuestions tasks={data.questions} onOpen={task => router.push(`/question/${task.id}`)} />
+      <BillingList items={data.home.payments || []} onOpen={id => router.push(`/decision?id=${id}`)} />
+      <MyQuestions tasks={data.questions} onOpen={task => router.push(`/question?id=${task.id}`)} />
       <Team home={data.home} patientId={data.patient.id} />{!urgent && <Urgent compact />}
       {rescheduling && <Reschedule task={rescheduling} tz={data.patient.tz} close={() => setRescheduling(null)} saved={at => { setPicked(String(railDay(at, data.patient.tz).index)); reload(); }} />}
     </>}

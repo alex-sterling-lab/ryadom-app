@@ -41,7 +41,7 @@ export function CallSheet({ who, onClose, textSize = size.body, number }: { who:
   return <Sheet title={emergency ? `Позвонить ${target}?` : who === t.dispatcher ? 'Срочная связь 24/7' : who} onClose={onClose} titleSize={textSize >= 18 ? 30 : 26}>
     {!emergency && <Text size={textSize}>{who}</Text>}
     <Text size={textSize}>{emergency ? 'Это настоящий номер экстренной помощи. Подтвердите звонок только при необходимости.' : target}</Text>
-    {calling && <Text accessibilityLiveRegion="polite">Соединяем с {who}. Оставайтесь на экране.</Text>}
+    {calling && <Text accessibilityLiveRegion="polite">{who.startsWith('Диспетчерская') ? 'Соединяем с диспетчерской.' : `Соединяем. На линии: ${who}.`} Оставайтесь на экране.</Text>}
     {failed && <Text accessibilityRole="alert">Не удалось открыть звонок. Наберите номер вручную: {target}</Text>}
     <Button label={emergency ? `Подтвердить звонок ${target}` : calling ? 'Завершить вызов' : 'Позвонить'} icon="phone" onPress={() => { if (!emergency) { if (calling) onClose(); else setCalling(true); return; } callPhone(target).then(onClose).catch(() => setFailed(true)); }} textSize={textSize} minHeight={56} />
     <Button kind="plain" label="Отмена" onPress={onClose} textSize={textSize} minHeight={56} />

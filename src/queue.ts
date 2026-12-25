@@ -18,7 +18,7 @@ export function sla(task: Task, now = Date.now()) {
   const delta = Date.parse(at) - now;
   const absolute = Math.ceil(Math.abs(delta) / 60000);
   const duration = absolute < 60 ? `${absolute} мин` : absolute < 1440 ? `${Math.floor(absolute / 60)} ч ${absolute % 60} мин` : `${Math.floor(absolute / 1440)} дн ${Math.floor(absolute % 1440 / 60)} ч`;
-  return delta < 0 ? `SLA: просрочено на ${duration}` : delta === 0 ? 'SLA: срок сейчас' : `SLA: осталось ${duration}`;
+  return delta < 0 ? `Просрочено на ${duration}` : delta === 0 ? 'Срок ответа — сейчас' : `До срока ${duration}`;
 }
 export function queueGroup(task: Task) {
   if (task.state === 'waiting_family') return 'Ждут ответа семьи';
